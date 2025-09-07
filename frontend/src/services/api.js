@@ -2,6 +2,18 @@ import axios from 'axios';
 
 const API_URL = 'http://localhost:5000/api';
 
+
+// ... otras funciones como loginUser, registerUser ...
+
+export const recordHabits = (habitData, token) => {
+  return axios.post(`${API_URL}/habits`, habitData, {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+};
+
+
 const api = axios.create({
   baseURL: API_URL,
 });

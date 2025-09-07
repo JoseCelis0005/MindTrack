@@ -1,0 +1,32 @@
+.recommendations-widget {
+  background-color: #f0e6ff; /* Un lila muy claro */
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin-top: 2rem;
+  border: 1px solid #dcd1e8;
+}
+
+.recommendations-widget h4 {
+  margin-top: 0;
+  color: #5a3e85;
+}
+
+.recommendations-widget ul {
+  padding-left: 20px;
+  margin: 0;
+  list-style-type: '💡';
+}
+
+.recommendations-widget li {
+  padding-left: 10px;
+  margin-bottom: 0.75rem;
+  color: #4a4a4a;
+}
+
+.recommendations-widget li:last-child {
+  margin-bottom: 0;
+}
+
+.recommendations-widget .error-text {
+  color: #c53030;
+}

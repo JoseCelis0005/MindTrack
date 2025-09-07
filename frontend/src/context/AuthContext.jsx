@@ -72,6 +72,7 @@ export const AuthProvider = ({ children }) => {
   const value = {
     user,
     token,
+    setUser, // Exportamos setUser
     login,
     register,
     logout,

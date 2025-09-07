@@ -10,6 +10,7 @@ router.post('/register', authController.register);
 
 // Rutas protegidas
 router.get('/profile', authenticateToken, authController.getProfile);
+router.put('/profile', authenticateToken, authController.updateProfile);
 
 // Ruta de ejemplo para admin (solo accesible por administradores)
 router.get('/admin-dashboard', authenticateToken, roleAuth(['admin']), (req, res) => {

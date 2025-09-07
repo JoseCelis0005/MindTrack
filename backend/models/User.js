@@ -33,6 +33,18 @@ class User {
     return result.rows[0];
   }
 
+  static async update(id, userData) {
+    const { username } = userData;
+    // Por ahora solo permitimos actualizar el username
+    const result = await pool.query(
+      `UPDATE users SET username = $1, updated_at = NOW()
+       WHERE id = $2
+       RETURNING id, email, username, role, created_at, streak, total_points`,
+      [username, id]
+    );
+    return result.rows[0];
+  }
+
   static async comparePassword(plainPassword, hashedPassword) {
     return await bcrypt.compare(plainPassword, hashedPassword);
   }

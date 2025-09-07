@@ -109,12 +109,42 @@ const authController = {
   getProfile: async (req, res) => {
     try {
       // req.user está disponible gracias al middleware authenticateToken
-      res.json({ user: req.user });
+      // Devolvemos solo la información segura del usuario
+      const { password_hash, ...safeUser } = req.user;
+      res.json({ user: safeUser });
     } catch (error) {
       console.error('Error obteniendo perfil:', error);
       res.status(500).json({ error: 'Error interno del servidor' });
     }
-  }
+  }, // <-- La coma va aquí, separando las funciones
+  
+  updateProfile: async (req, res) => {
+    try {
+      const { userId } = req.user;
+      const { username } = req.body;
+  
+      if (!username) {
+        return res.status(400).json({ error: 'El nombre de usuario es requerido.' });
+      }
+  
+      const updatedUser = await User.update(userId, { username });
+  
+      if (!updatedUser) {
+        return res.status(404).json({ error: 'Usuario no encontrado.' });
+      }
+  
+      // Excluimos el hash de la contraseña de la respuesta
+      const { password_hash, ...safeUser } = updatedUser;
+
+      res.json({
+        message: 'Perfil actualizado exitosamente.',
+        user: safeUser,
+      });
+    } catch (error) {
+      console.error('Error actualizando perfil:', error);
+      res.status(500).json({ error: 'Error interno del servidor' });
+    }
+  }, // <-- Se movió updateProfile aquí dentro
 };
 
 module.exports = authController;

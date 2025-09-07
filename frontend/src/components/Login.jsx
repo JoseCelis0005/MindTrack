@@ -35,7 +35,7 @@ const Login = ({ onToggleForm }) => {
   return (
     <div className="auth-container">
       <div className="auth-card">
-        <h2>Iniciar Sesión en MindForge</h2>
+        <h2>Iniciar Sesión en MindTrack</h2>
         <p className="auth-subtitle">Bienvenido de vuelta</p>
         
         {error && <div className="error-message">{error}</div>}

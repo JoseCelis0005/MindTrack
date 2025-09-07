@@ -3,6 +3,7 @@ const cors = require('cors');
 require('dotenv').config();
 
 const authRoutes = require('./routes/auth');
+const habitRoutes = require('./routes/habit'); // Importamos las nuevas rutas
 
 const app = express();
 
@@ -12,6 +13,7 @@ app.use(express.json());
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/habits', habitRoutes); // Usamos las nuevas rutas
 
 // Ruta de prueba
 app.get('/api/health', (req, res) => {
