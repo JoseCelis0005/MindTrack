@@ -3,12 +3,15 @@ import { useAuth } from './context/AuthContext';
 import Login from './components/Login';
 import Register from './components/Register';
 import Dashboard from './components/Dashboard';
-import Navbar from './components/Navbar';
+import Profile from './components/Profile';
+import Habits from './components/HabitTracker';
+import Achievements from './components/Achievements';
 import './App.css';
 
 function App() {
   const { user, loading } = useAuth();
   const [isLoginForm, setIsLoginForm] = useState(true);
+  const [page, setPage] = useState('dashboard'); // NUEVO ESTADO SIMPLE
 
   if (loading) {
     return (
@@ -19,19 +22,30 @@ function App() {
     );
   }
 
+  if (!user) {
+    return isLoginForm ? (
+      <Login onToggleForm={() => setIsLoginForm(false)} />
+    ) : (
+      <Register onToggleForm={() => setIsLoginForm(true)} />
+    );
+  }
+
   return (
     <div className="app">
-      {user && <Navbar />}
-      <main className="main-content">
-        {!user ? (
-          isLoginForm ? (
-            <Login onToggleForm={() => setIsLoginForm(false)} />
-          ) : (
-            <Register onToggleForm={() => setIsLoginForm(true)} />
-          )
-        ) : (
-          <Dashboard />
+      <nav>
+        <button className="nav-btn" onClick={() => setPage('dashboard')}>📊 Dashboard</button>
+        <button className="nav-btn" onClick={() => setPage('habits')}>✅ Habitos</button>
+        <button className="nav-btn" onClick={() => setPage('achievements')}>🏆 Logros</button>
+        <button className="nav-btn" onClick={() => setPage('profile')}>👤 Perfil</button>
+        {user.role === 'admin' && (
+          <button className="nav-btn" onClick={() => navigate('/admin')}>⚙️ Admin</button>
         )}
+      </nav>
+      <main className="main-content">
+        {page === 'dashboard' && <Dashboard />}
+        {page === 'habits' && <Habits />}
+        {page === 'achievements' && <Achievements />}
+        {page === 'profile' && <Profile />}
       </main>
     </div>
   );

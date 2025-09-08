@@ -18,7 +18,7 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     if (token) {
-      getProfile(token)
+      /*getProfile(token)
         .then(response => {
           setUser(response.data.user);
           localStorage.setItem('token', token);
@@ -27,7 +27,8 @@ export const AuthProvider = ({ children }) => {
           console.error('Error obteniendo perfil:', error);
           logout();
         })
-        .finally(() => setLoading(false));
+        .finally(() => setLoading(false));*/
+        setLoading(false);
     } else {
       setLoading(false);
     }
@@ -36,11 +37,12 @@ export const AuthProvider = ({ children }) => {
   const login = async (credentials) => {
     try {
       const response = await loginUser(credentials);
-      const { token: newToken, user: userData } = response.data;
+      const { token, user: userData } = response.data;
       
-      setToken(newToken);
-      setUser(userData);
-      localStorage.setItem('token', newToken);
+      // Guardar token en estado y localStorage
+      setToken(token);
+      setUser({ ...userData, token }); // ← Asegúrate de incluir el token
+      localStorage.setItem('token', token);
       
       return response;
     } catch (error) {
@@ -71,7 +73,7 @@ export const AuthProvider = ({ children }) => {
   const value = {
     user,
     token,
-    setUser, // Exportamos setUser
+    setUser,
     login,
     register,
     logout,
@@ -83,4 +85,6 @@ export const AuthProvider = ({ children }) => {
       {children}
     </AuthContext.Provider>
   );
+
+  
 };

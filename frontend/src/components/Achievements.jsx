@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getAchievements } from '../services/api';
+//import { getAchievements } from '../services/api';
 import './Achievements.css';
 import { Link } from 'react-router-dom';
 

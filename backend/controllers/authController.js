@@ -76,35 +76,40 @@ const authController = {
 
   getProfile: async (req, res) => {
     try {
-      // req.user está disponible gracias al middleware authenticateToken
-      res.json({ user: req.user });
-    } catch (error) {
-      console.error('Error obteniendo perfil:', error);
-      res.status(500).json({ error: 'Error interno del servidor' });
-    }
-  },
+      
+      if (!req.user) {
+        return res.status(401).json({ error: 'Usuario no autenticado' });
+      }
 
-  updateProfile: async (req, res) => {
-    try {
-      const userId = req.user.userId;
-      const { username, email } = req.body;
-
-      // Actualizar usuario en Supabase
-      const { data, error } = await supabase
+      const { data: user, error } = await supabase
         .from('users')
-        .update({ username, email })
-        .eq('id', userId)
-        .select();
+        .select('id, email, username, role, created_at, streak, total_points')
+        .eq('id', req.user.userId)
+        .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error buscando usuario en Supabase:', error);
+        return res.status(404).json({ error: 'Usuario no encontrado' });
+      }
 
-      res.json({
-        message: 'Perfil actualizado exitosamente',
-        user: data[0]
+      if (!user) {
+        return res.status(404).json({ error: 'Usuario no encontrado' });
+      }
+
+      res.json({ 
+        user: {
+          id: user.id,
+          email: user.email,
+          username: user.username,
+          role: user.role,
+          streak: user.streak,
+          total_points: user.total_points,
+          created_at: user.created_at
+        }
       });
 
     } catch (error) {
-      console.error('Error actualizando perfil:', error);
+      console.error('Error en getProfile:', error);
       res.status(500).json({ error: 'Error interno del servidor' });
     }
   },
@@ -163,6 +168,112 @@ const authController = {
 
     } catch (error) {
       console.error('Error en login:', error);
+      res.status(500).json({ error: 'Error interno del servidor' });
+    }
+  },
+
+  updateProfile: async (req, res) => {
+    try {
+      const { id, username, email, currentPassword, newPassword } = req.body;
+
+      console.log('📨 Datos recibidos para actualizar:', { id, username, email });
+
+      // Verificar si el usuario existe
+      const { data: existingUser, error: userError } = await supabase
+        .from('users')
+        .select('*')
+        .eq('id', id)
+        .single();
+
+      if (userError || !existingUser) {
+        return res.status(404).json({ error: 'Usuario no encontrado' });
+      }
+
+      // Verificar contraseña actual si se quiere cambiar la contraseña
+      if (newPassword) {
+        if (!currentPassword) {
+          return res.status(400).json({ error: 'La contraseña actual es requerida' });
+        }
+
+        // Verificar contraseña actual
+        const isValidPassword = await bcrypt.compare(currentPassword, existingUser.password_hash);
+        if (!isValidPassword) {
+          return res.status(401).json({ error: 'Contraseña actual incorrecta' });
+        }
+
+        // Hashear nueva contraseña
+        const saltRounds = 10;
+        const newPasswordHash = await bcrypt.hash(newPassword, saltRounds);
+
+        // Actualizar usuario con nueva contraseña
+        const { data: updatedUser, error: updateError } = await supabase
+          .from('users')
+          .update({ 
+            username, 
+            email, 
+            password_hash: newPasswordHash
+            //updated_at: new Date().toISOString()
+          })
+          .eq('id', id)
+          .select('id, username, email, role, streak, total_points, created_at');
+
+        if (updateError) {
+          console.error('Error updating user:', updateError);
+          return res.status(400).json({ error: 'Error al actualizar el usuario' });
+        }
+
+        return res.json({ 
+          message: 'Perfil y contraseña actualizados correctamente',
+          user: updatedUser[0]
+        });
+      }
+
+      // Actualizar solo username y email (sin cambiar contraseña)
+      const { data: updatedUser, error: updateError } = await supabase
+        .from('users')
+        .update({ 
+          username, 
+          email
+          //updated_at: new Date().toISOString()
+        })
+        .eq('id', id)
+        .select('id, username, email, role, streak, total_points, created_at');
+
+      if (updateError) {
+        console.error('Error updating user:', updateError);
+        return res.status(400).json({ error: 'Error al actualizar el usuario' });
+      }
+
+      res.json({ 
+        message: 'Perfil actualizado correctamente',
+        user: updatedUser[0]
+      });
+
+    } catch (error) {
+      console.error('Error en update profile:', error);
+      res.status(500).json({ error: 'Error interno del servidor' });
+    }
+  },
+
+  deleteProfile: async (req, res) => {
+    try {
+      const { id } = req.body;
+
+      // Eliminar usuario de la base de datos
+      const { error } = await supabase
+        .from('users')
+        .delete()
+        .eq('id', id);
+
+      if (error) {
+        console.error('Error deleting user:', error);
+        return res.status(500).json({ error: 'Error al eliminar la cuenta' });
+      }
+
+      res.json({ message: 'Cuenta eliminada correctamente' });
+
+    } catch (error) {
+      console.error('Error deleting account:', error);
       res.status(500).json({ error: 'Error interno del servidor' });
     }
   }

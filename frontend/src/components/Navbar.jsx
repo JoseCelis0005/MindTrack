@@ -1,33 +1,28 @@
+// components/Navbar.jsx
 import React from 'react';
-import { useAuth } from '../context/AuthContext';
-import './Navbar.css';
 
-const Navbar = () => {
-  const { user, logout } = useAuth();
-
-  const handleLogout = () => {
-    logout();
-  };
-
+const Navbar = ({ currentView, setCurrentView }) => {
   return (
     <nav className="navbar">
-      <div className="navbar-container">
-        <div className="navbar-brand">
-          <h2>MindForge UTS</h2>
-        </div>
-        
-        <div className="navbar-menu">
-          {user && (
-            <>
-              <span className="user-welcome">
-                Hola, {user.username} ({user.role})
-              </span>
-              <button onClick={handleLogout} className="logout-button">
-                Cerrar Sesión
-              </button>
-            </>
-          )}
-        </div>
+      <div className="nav-container">
+        <button 
+          className={currentView === 'dashboard' ? 'nav-btn active' : 'nav-btn'}
+          onClick={() => setCurrentView('dashboard')}
+        >
+          📊 Dashboard
+        </button>
+        <button 
+          className={currentView === 'profile' ? 'nav-btn active' : 'nav-btn'}
+          onClick={() => setCurrentView('profile')}
+        >
+          👤 Perfil
+        </button>
+        <button 
+          className={currentView === 'achievements' ? 'nav-btn active' : 'nav-btn'}
+          onClick={() => setCurrentView('achievements')}
+        >
+          🏆 Logros
+        </button>
       </div>
     </nav>
   );
