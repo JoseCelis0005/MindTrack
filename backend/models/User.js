@@ -48,6 +48,15 @@ class User {
   static async comparePassword(plainPassword, hashedPassword) {
     return await bcrypt.compare(plainPassword, hashedPassword);
   }
+
+  static async findAll() {
+    const result = await pool.query(
+      `SELECT id, username, email, role, streak, total_points, created_at 
+      FROM users
+      ORDER BY created_at DESC`
+    );
+    return result.rows;
+  }
 }
 
 module.exports = User;

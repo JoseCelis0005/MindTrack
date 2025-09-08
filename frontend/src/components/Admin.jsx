@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { getUsers, deleteUser } from '../services/usersApi';
 import './Admin.css';
 
 const AdminDashboard = () => {
@@ -67,27 +68,24 @@ const AdminDashboard = () => {
   ];
 
   useEffect(() => {
-    // Simular carga de datos desde API
     const fetchUsers = async () => {
       try {
         setLoading(true);
-        // Aquí iría la llamada real a la API
-        // const response = await fetch('/api/admin/users');
-        // const data = await response.json();
-        
-        // Usamos datos mock por ahora
-        setTimeout(() => {
-          setUsers(mockUsers);
-          setLoading(false);
-        }, 1000);
+        // Obtener el token del contexto de autenticación
+        const token = user.token; // Asegúrate de que tu AuthContext provea el token
+        const usersData = await getUsers();
+        setUsers(usersData);
+        setLoading(false);
       } catch (err) {
-        setError('Error al cargar los usuarios');
+        setError(err.message || 'Error al cargar los usuarios');
         setLoading(false);
       }
     };
 
-    fetchUsers();
-  }, []);
+    if (user?.role === 'admin') {
+      fetchUsers();
+    }
+  }, [user]);
 
   // Filtrar y ordenar usuarios
   const filteredUsers = users
