@@ -31,7 +31,7 @@
 
 /* Header */
 .achievements-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #457bdf 0%, #a971e6 100%);
   color: white;
   padding: 2rem;
   border-radius: 20px;
@@ -55,7 +55,7 @@
 }
 
 .global-progress {
-  background: rgba(255, 255, 255, 0.1);
+  background:#e2e8f0;
   padding: 1.5rem;
   border-radius: 12px;
   backdrop-filter: blur(10px);
@@ -90,7 +90,7 @@
 }
 
 .stat-card {
-  background: rgba(255, 255, 255, 0.1);
+  background:#e2e8f0;
   padding: 1.5rem;
   border-radius: 12px;
   text-align: center;
@@ -253,7 +253,7 @@
   justify-content: space-between;
   margin-bottom: 0.5rem;
   font-size: 0.9rem;
-  color: #64748b;
+  color: #0a0a0a;
 }
 
 .progress-bar {
@@ -360,7 +360,7 @@
 
 .empty-state h3 {
   margin: 0 0 0.5rem 0;
-  color: #2d3748;
+  color: #01050c;
 }
 
 .empty-state p {

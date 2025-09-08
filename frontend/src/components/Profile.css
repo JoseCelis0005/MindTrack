@@ -13,13 +13,13 @@
 .profile-header h1 {
   font-size: 2.5rem;
   margin-bottom: 0.5rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #081c75 0%, #380a66 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .profile-header p {
-  color: #666;
+  color: #f7f7f7;
   font-size: 1.1rem;
 }
 
@@ -209,10 +209,6 @@
   color: #333;
 }
 
-.action-buttons {
-  display: flex;
-  gap: 1rem;
-}
 
 .action-btn {
   padding: 0.75rem 1.5rem;
@@ -220,6 +216,13 @@
   border-radius: 8px;
   cursor: pointer;
   font-weight: 500;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: center; /* Centra los botones horizontalmente */
+  gap: 1rem; /* Espacio entre los botones */
+  margin-top: 1rem; /* Separación superior opcional */
 }
 
 .action-btn.danger {

@@ -132,11 +132,11 @@ body {
 }
 
 .stat-card {
-    background: rgba(255, 255, 255, 0.95);
+    background:#cbd5e0;
     padding: 1.5rem;
     border-radius: 16px;
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(253, 253, 253, 0.2);
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -148,15 +148,15 @@ body {
 }
 
 .stat-card.primary {
-    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    background:#cbd5e0;
 }
 
 .stat-card.secondary {
-    background: linear-gradient(135deg, rgba(72, 187, 120, 0.1) 0%, rgba(56, 178, 172, 0.1) 100%);
+    background:#cbd5e0;
 }
 
 .stat-card.tertiary {
-    background: linear-gradient(135deg, rgba(237, 137, 54, 0.1) 0%, rgba(233, 89, 80, 0.1) 100%);
+    background:#cbd5e0;
 }
 
 .stat-icon {
