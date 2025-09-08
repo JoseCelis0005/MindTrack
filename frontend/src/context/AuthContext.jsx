@@ -51,12 +51,11 @@ export const AuthProvider = ({ children }) => {
   const register = async (userData) => {
     try {
       const response = await registerUser(userData);
-      const { token: newToken, user: userData } = response.data;
-      
+      const { token: newToken, user: userDataFromResponse } = response.data;
       setToken(newToken);
-      setUser(userData);
+      setUser(userDataFromResponse);
       localStorage.setItem('token', newToken);
-      
+
       return response;
     } catch (error) {
       throw error;
