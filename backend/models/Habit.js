@@ -1,10 +1,14 @@
-const db = require('../config/db'); // Tu archivo de conexión a la base de datos
+const supabase = require('../config/supabaseClient');
 
 const Habit = {
+  /**
+   * Crea una nueva entrada de hábito en la base de datos.
+   * @param {object} habitData - Los datos del hábito a registrar.
+   * @returns {object} La entrada de hábito recién creada.
+   */
   create: async (habitData) => {
     const {
       user_id,
-      entry_date,
       stress_level,
       study_hours,
       sleep_hours,
@@ -12,30 +16,24 @@ const Habit = {
       diet_quality,
     } = habitData;
 
-    // Consulta SQL parametrizada para evitar inyección SQL
-    const query = `
-      INSERT INTO daily_entries (user_id, entry_date, stress_level, study_hours, sleep_hours, exercise_minutes, diet_quality)
-      VALUES ($1, $2, $3, $4, $5, $6, $7)
-      RETURNING *;
-    `;
-    
-    const values = [
-      user_id,
-      entry_date,
-      stress_level,
-      study_hours,
-      sleep_hours,
-      exercise_minutes,
-      diet_quality,
-    ];
+    const { data, error } = await supabase
+      .from('daily_entries')
+      .insert([{
+        user_id,
+        stress_level,
+        study_hours,
+        sleep_hours,
+        exercise_minutes,
+        diet_quality,
+      }])
+      .select()
+      .single();
 
-    try {
-      const { rows } = await db.query(query, values);
-      return rows[0];
-    } catch (error) {
-      console.error('Error al insertar en daily_entries:', error);
+    if (error) {
+      console.error('Error al crear la entrada de hábito:', error);
       throw error;
     }
+    return data;
   },
 };
 

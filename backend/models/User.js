@@ -1,61 +1,140 @@
-const pool = require('../config/database');
+const supabase = require('../config/supabaseClient');
 const bcrypt = require('bcryptjs');
 
 class User {
+  /**
+   * Busca un usuario por su email.
+   * @param {string} email - El email del usuario.
+   * @returns {object|null} El objeto de usuario o null si no se encuentra.
+   */
   static async findByEmail(email) {
-    const result = await pool.query(
-      'SELECT * FROM users WHERE email = $1',
-      [email]
-    );
-    return result.rows[0];
+    const { data, error } = await supabase
+      .from('users')
+      .select('*')
+      .eq('email', email)
+      .single();
+
+    if (error && error.code !== 'PGRST116') { // PGRST116 = 'single row not found'
+      console.error('Error al buscar usuario por email:', error);
+      throw error;
+    }
+    return data;
   }
 
+  /**
+   * Busca un usuario por su ID.
+   * @param {number} id - El ID del usuario.
+   * @returns {object|null} El objeto de usuario (sin el hash de la contraseña) o null.
+   */
   static async findById(id) {
-    const result = await pool.query(
-      'SELECT id, email, username, role, created_at, streak, total_points FROM users WHERE id = $1',
-      [id]
-    );
-    return result.rows[0];
+    const { data, error } = await supabase
+      .from('users')
+      .select('id, email, username, role, created_at, streak, total_points')
+      .eq('id', id)
+      .single();
+
+    if (error && error.code !== 'PGRST116') {
+      console.error('Error al buscar usuario por ID:', error);
+      throw error;
+    }
+    return data;
   }
 
+  /**
+   * Crea un nuevo usuario en la base de datos.
+   * @param {object} userData - Datos del usuario (email, password, username, role).
+   * @returns {object} El objeto del nuevo usuario creado.
+   */
   static async create(userData) {
     const { email, password, username, role = 'student' } = userData;
     const saltRounds = 10;
-    const passwordHash = await bcrypt.hash(password, saltRounds);
+    const password_hash = await bcrypt.hash(password, saltRounds);
 
-    const result = await pool.query(
-      `INSERT INTO users (email, password_hash, username, role) 
-       VALUES ($1, $2, $3, $4) 
-       RETURNING id, email, username, role, created_at`,
-      [email, passwordHash, username, role]
-    );
+    const { data, error } = await supabase
+      .from('users')
+      .insert([
+        { email, password_hash, username, role }
+      ])
+      .select('id, email, username, role, created_at')
+      .single();
 
-    return result.rows[0];
+    if (error) {
+      console.error('Error al crear usuario:', error);
+      throw error;
+    }
+    return data;
   }
 
+  /**
+   * Actualiza los datos de un usuario (por ahora, solo el username).
+   * @param {number} id - El ID del usuario.
+   * @param {object} userData - Los datos a actualizar (ej: { username: 'nuevoNombre' }).
+   * @returns {object} El objeto del usuario actualizado.
+   */
   static async update(id, userData) {
     const { username } = userData;
-    // Por ahora solo permitimos actualizar el username
-    const result = await pool.query(
-      `UPDATE users SET username = $1, updated_at = NOW()
-       WHERE id = $2
-       RETURNING id, email, username, role, created_at, streak, total_points`,
-      [username, id]
-    );
-    return result.rows[0];
+    const { data, error } = await supabase
+      .from('users')
+      .update({ username: username, updated_at: new Date() })
+      .eq('id', id)
+      .select('id, email, username, role, created_at, streak, total_points')
+      .single();
+
+    if (error) {
+      console.error('Error al actualizar usuario:', error);
+      throw error;
+    }
+    return data;
   }
 
+  /**
+   * Actualiza las estadísticas (puntos y racha) de un usuario llamando a una función de la base de datos (RPC).
+   * @param {number} userId - El ID del usuario a actualizar.
+   * @param {number} pointsEarned - La cantidad de puntos a añadir.
+   * @returns {object} Un objeto con la nueva racha y el total de puntos.
+   */
+  static async updateStats(userId, pointsEarned) {
+    const { data, error } = await supabase.rpc(
+      'update_user_stats_on_habit_record',
+      {
+        p_user_id: userId,
+        p_points_to_add: pointsEarned
+      }
+    );
+
+    if (error) {
+      console.error('Error al actualizar estadísticas del usuario (RPC):', error);
+      throw error;
+    }
+    // La función RPC de Supabase devuelve un array, tomamos el primer resultado.
+    return data[0];
+  }
+
+  /**
+   * Compara una contraseña en texto plano con un hash.
+   * @param {string} plainPassword - La contraseña sin encriptar.
+   * @param {string} hashedPassword - El hash de la contraseña guardado en la BD.
+   * @returns {boolean} True si las contraseñas coinciden.
+   */
   static async comparePassword(plainPassword, hashedPassword) {
     return await bcrypt.compare(plainPassword, hashedPassword);
   }
 
+  /**
+   * Obtiene una lista de todos los usuarios.
+   * @returns {Array} Un array de objetos de usuario.
+   */
   static async findAll() {
-    const result = await pool.query(
-      `SELECT id, username, email, role, streak, total_points, created_at 
-      FROM users
-      ORDER BY created_at DESC`
-    );
-    return result.rows;
+    const { data, error } = await supabase
+      .from('users')
+      .select('id, username, email, role, streak, total_points, created_at')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error al obtener todos los usuarios:', error);
+      throw error;
+    }
+    return data;
   }
 }
 

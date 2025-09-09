@@ -4,7 +4,7 @@ import { recordHabits } from '../services/api';
 import './HabitTracker.css';
 
 const HabitTracker = () => {
-  const { token, user } = useAuth();
+  const { user } = useAuth(); // Solo necesitamos el usuario del contexto
   const [habits, setHabits] = useState({
     stress_level: 1,
     study_hours: 0,
@@ -37,7 +37,14 @@ const HabitTracker = () => {
     setSuccess('');
 
     try {
-      const response = await recordHabits(habits, token);
+      // Preparamos los datos para enviar, incluyendo el ID del usuario.
+      // El backend espera recibir 'userId'.
+      const habitData = {
+        ...habits,
+        userId: user.id, 
+      };
+      
+      await recordHabits(habitData); // Enviamos el objeto completo
       setSuccess('¡Hábitos registrados con éxito! +50 puntos 🎉');
       
       // Limpiar el formulario después de 3 segundos

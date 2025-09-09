@@ -1,48 +1,117 @@
-const Habit = require('../models/Habit');
-const User = require('../models/User'); // Asumimos que tienes un modelo de usuario para actualizar puntos/racha
+// Importamos el módulo. Puede ser el cliente directamente o un objeto que lo contiene.
+const supabaseModule = require('../config/supabaseClient');
+// Nos aseguramos de obtener el cliente de Supabase real, sin importar cómo fue exportado.
+const supabase = supabaseModule.supabase || supabaseModule;
 
 const habitController = {
   recordHabits: async (req, res) => {
     try {
-      // 1. Obtener el ID del usuario desde el token (inyectado por el middleware de autenticación)
-      const { userId } = req.user;
-
-      // 2. Extraer los datos de los hábitos del cuerpo de la petición
       const {
+        userId,
         stress_level,
         study_hours,
         sleep_hours,
         exercise_minutes,
         diet_quality,
       } = req.body;
-      
-      // 3. Crear el objeto de datos para la base de datos
-      const habitData = {
+
+      const today = new Date().toISOString().split('T')[0]; // Formato YYYY-MM-DD
+
+      // 1. Verificar si ya existe una entrada para este usuario hoy.
+      const { data: existingEntry, error: selectError } = await supabase
+        .from('daily_entries')
+        .select('id')
+        .eq('user_id', userId)
+        .eq('entry_date', today)
+        .single();
+
+      // Ignoramos el error 'PGRST116' que significa "no se encontraron filas", lo cual es esperado.
+      if (selectError && selectError.code !== 'PGRST116') {
+        throw selectError;
+      }
+
+      let entry;
+      let updatedUserStats;
+
+      const habitPayload = {
         user_id: userId,
-        entry_date: new Date(), // La fecha actual
+        entry_date: today,
         stress_level,
         study_hours,
         sleep_hours,
         exercise_minutes,
-        diet_quality,
+        diet_quality: String(diet_quality),
       };
 
-      // 4. Guardar la nueva entrada en la base de datos usando el modelo
-      const newEntry = await Habit.create(habitData);
+      if (existingEntry) {
+        // --- ACTUALIZAR ENTRADA EXISTENTE ---
+        // La entrada ya existe, solo la actualizamos. No se suman puntos ni racha.
+        const { data: updatedEntry, error: updateEntryError } = await supabase
+          .from('daily_entries')
+          .update(habitPayload)
+          .eq('id', existingEntry.id)
+          .select()
+          .single();
+        
+        if (updateEntryError) throw updateEntryError;
+        entry = updatedEntry;
 
-      // 5. (Opcional pero recomendado) Calcular puntos y actualizar racha del usuario
-      const pointsEarned = 50; // Puntos base por registrar
-      // Aquí podrías añadir lógica para dar más puntos (ej. por horas de estudio)
-      
-      const updatedUser = await User.updateStats(userId, pointsEarned);
+        // Obtenemos las estadísticas actuales para devolverlas al frontend.
+        const { data: currentUserStats, error: userError } = await supabase
+          .from('users')
+          .select('total_points, streak')
+          .eq('id', userId)
+          .single();
 
-      // 6. Enviar una respuesta exitosa al frontend
-      res.status(201).json({
+        if (userError) throw userError;
+        updatedUserStats = currentUserStats;
+
+      } else {
+        // --- INSERTAR NUEVA ENTRADA ---
+        // No existe entrada, así que la creamos y actualizamos las estadísticas.
+        const { data: newEntry, error: insertError } = await supabase
+          .from('daily_entries')
+          .insert(habitPayload)
+          .select()
+          .single();
+
+        if (insertError) throw insertError;
+        entry = newEntry;
+
+        // Ahora actualizamos los puntos y la racha del usuario.
+        const { data: currentUser, error: userError } = await supabase
+          .from('users')
+          .select('total_points, streak')
+          .eq('id', userId)
+          .single();
+        
+        if (userError) throw userError;
+
+        const pointsEarned = 50;
+        const newTotalPoints = currentUser.total_points + pointsEarned;
+        const newStreak = currentUser.streak + 1;
+
+        const { data: statsAfterUpdate, error: updateStatsError } = await supabase
+          .from('users')
+          .update({
+            total_points: newTotalPoints,
+            streak: newStreak,
+          })
+          .eq('id', userId)
+          .select('total_points, streak')
+          .single();
+          
+        if (updateStatsError) throw updateStatsError;
+        updatedUserStats = statsAfterUpdate;
+      }
+
+      // 4. Enviar una respuesta exitosa al frontend.
+      res.status(200).json({ // Usamos 200 OK ya que puede ser una actualización o creación.
         message: 'Hábitos registrados exitosamente.',
-        entry: newEntry,
-        updatedUser: { // Envía los datos actualizados del usuario
-            streak: updatedUser.streak,
-            total_points: updatedUser.total_points,
+        entry: entry,
+        updatedUser: {
+          streak: updatedUserStats.streak,
+          total_points: updatedUserStats.total_points,
         }
       });
 
