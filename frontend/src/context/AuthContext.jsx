@@ -68,6 +68,7 @@ export const AuthProvider = ({ children }) => {
     setToken(null);
     setUser(null);
     localStorage.removeItem('token');
+    console.log('Usuario cerró sesión exitosamente');
   };
 
   const value = {

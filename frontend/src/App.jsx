@@ -10,7 +10,7 @@ import Admin from './components/Admin';
 import './App.css';
 
 function App() {
-  const { user, loading } = useAuth();
+  const { user, loading, logout } = useAuth();
   const [isLoginForm, setIsLoginForm] = useState(true);
   const [page, setPage] = useState('dashboard'); // NUEVO ESTADO SIMPLE
 
@@ -31,6 +31,10 @@ function App() {
     );
   }
 
+  const handleLogout = () => {
+    logout(); // Ahora logout está definido
+  };
+
   return (
     <div className="app">
       <nav>
@@ -41,6 +45,7 @@ function App() {
         {user.role === 'admin' && (
           <button className="nav-btn" onClick={() => setPage('admin')}>⚙️ Admin</button>
         )}
+        <button className="nav-btn" onClick={handleLogout}>🚪 Cerrar Sesión</button>
       </nav>
       <main className="main-content">
         {page === 'dashboard' && <Dashboard />}
