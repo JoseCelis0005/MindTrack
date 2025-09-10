@@ -1,8 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const process = require('../controllers/processController');
+const processController = require('../controllers/processController');
 
 // Rutas de administración de usuarios
-router.get('/get-process', process.getProcess);
+router.get('/get-process', processController.getProcess);
 
 module.exports = router;

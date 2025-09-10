@@ -28,7 +28,7 @@ const ProgressBar = ({ current, max, height = 12, showText = true }) => {
 // --- Componente de Logros ---
 const AchievementBadge = ({ icon, title, description, unlocked }) => (
   <div className={`achievement-badge ${unlocked ? 'unlocked' : 'locked'}`}>
-    <div className="achievement-icon">{icon}</div>
+    <div className="achievement-icon">{icon || '🏆'}</div>
     <div className="achievement-info">
       <h4>{title}</h4>
       <p>{description}</p>
@@ -106,9 +106,8 @@ const HabitTracker = ({ onHabitsRecorded, onCancel }) => {
   );
 };
 
-// --- Componente Principal del Dashboard ---
 const Dashboard = () => {
-  const { user, setUser } = useAuth(); // Usa el contexto real de autenticación
+  const { user, setUser } = useAuth();
   const [showHabitTracker, setShowHabitTracker] = useState(false);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [loadingStats, setLoadingStats] = useState(true);
@@ -116,18 +115,21 @@ const Dashboard = () => {
     username: user?.username || user?.name || 'Usuario',
     email: user?.email || '',
     role: user?.role || 'user',
-    streak: user?.streak || 0,
-    total_points: user?.total_points || 0,
-    level: user?.level || 1,
-    next_level: user?.next_level || 1000
+    streak: 0,
+    total_points: 0,
+    level: 1,
+    next_level: 1000,
+    weekly_success: 0,
+    achievements: []
   });
 
-   const fetchUserStats = async () => {
+  const fetchUserStats = async () => {
     try {
       setLoadingStats(true);
       
-      // Usar el servicio getProcess con el ID del usuario
       const response = await getProcess(user.id);
+
+      console.log(response);
       
       if (response.success) {
         setUserStats(prev => ({
@@ -154,17 +156,19 @@ const Dashboard = () => {
     }
   }, [user]);
 
-  // Logros de ejemplo (puedes mover esto a tu backend después)
-  const achievements = [
-    { icon: '🔥', title: 'Racha de 7 días', description: 'Completa hábitos por 7 días seguidos', unlocked: userStats.streak >= 7 },
-    { icon: '💪', title: 'Deportista', description: 'Ejercicio 3 veces en una semana', unlocked: false },
-    { icon: '📚', title: 'Lector ávido', description: 'Leer 5 días consecutivos', unlocked: false },
-    { icon: '🧠', title: 'Meditador', description: 'Meditar 10 min por 5 días', unlocked: false },
-    { icon: '⭐', title: 'Primeros pasos', description: 'Registra tu primer hábito', unlocked: userStats.total_points > 0 },
-    { icon: '🏆', title: 'Maestro de hábitos', description: 'Completa todos los hábitos por 30 días', unlocked: userStats.streak >= 30 }
-  ];
+  // Usar los logros reales del backend en lugar de los de ejemplo
+  const displayedAchievements = userStats.achievements && userStats.achievements.length > 0 
+    ? userStats.achievements 
+    : [
+        { icon: '🔥', title: 'Racha de 7 días', description: 'Completa hábitos por 7 días seguidos', unlocked: userStats.streak >= 7 },
+        { icon: '💪', title: 'Deportista', description: 'Ejercicio 3 veces en una semana', unlocked: false },
+        { icon: '📚', title: 'Lector ávido', description: 'Leer 5 días consecutivos', unlocked: false },
+        { icon: '🧠', title: 'Meditador', description: 'Meditar 10 min por 5 días', unlocked: false },
+        { icon: '⭐', title: 'Primeros pasos', description: 'Registra tu primer hábito', unlocked: userStats.total_points > 0 },
+        { icon: '🏆', title: 'Maestro de hábitos', description: 'Completa todos los hábitos por 30 días', unlocked: userStats.streak >= 30 }
+      ];
 
-  if (!user) {
+  if (!user || loadingStats) {
     return (
       <div className="loading-container">
         <div className="loading-spinner"></div>
@@ -226,7 +230,7 @@ const Dashboard = () => {
               <div className="stat-card">
                 <div className="stat-icon">🎯</div>
                 <div className="stat-info">
-                  <h3>75%</h3>
+                  <h3>{userStats.weekly_success}%</h3>
                   <p>Éxito esta semana</p>
                 </div>
               </div>
@@ -267,13 +271,15 @@ const Dashboard = () => {
                     <small>Ayer • +150 puntos</small>
                   </div>
                 </div>
-                <div className="activity-item">
-                  <span className="activity-icon">🏆</span>
-                  <div className="activity-details">
-                    <p>Desbloqueaste el logro "Primeros pasos"</p>
-                    <small>Hace 3 días</small>
+                {userStats.achievements && userStats.achievements.length > 0 && (
+                  <div className="activity-item">
+                    <span className="activity-icon">🏆</span>
+                    <div className="activity-details">
+                      <p>Desbloqueaste el logro "{userStats.achievements[0].name}"</p>
+                      <small>Hace 3 días</small>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
           </div>
@@ -283,8 +289,14 @@ const Dashboard = () => {
           <div className="achievements-content">
             <h2>Tus Logros 🏆</h2>
             <div className="achievements-grid">
-              {achievements.map((achievement, index) => (
-                <AchievementBadge key={index} {...achievement} />
+              {displayedAchievements.map((achievement, index) => (
+                <AchievementBadge 
+                  key={index} 
+                  icon={achievement.icon} 
+                  title={achievement.name} 
+                  description={achievement.description} 
+                  unlocked={achievement.unlocked} 
+                />
               ))}
             </div>
           </div>
@@ -307,9 +319,10 @@ const Dashboard = () => {
       {showHabitTracker && (
         <HabitTracker
           onHabitsRecorded={(updatedStats) => {
-            // Aquí deberías hacer una llamada a tu API para actualizar los datos
             setUser({ ...user, ...updatedStats });
             setShowHabitTracker(false);
+            // Actualizar estadísticas después de registrar hábitos
+            fetchUserStats();
           }}
           onCancel={() => setShowHabitTracker(false)}
         />
