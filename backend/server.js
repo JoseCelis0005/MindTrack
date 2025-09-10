@@ -6,7 +6,8 @@ const cors = require('cors');
 
 const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
-const habitRoutes = require('./routes/habit'); // Importamos las nuevas rutas
+const habitRoutes = require('./routes/habit');
+const processRoute = require('./routes/process')
 
 const app = express();
 
@@ -17,7 +18,8 @@ app.use(express.json());
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
-app.use('/api/habits', habitRoutes); // Usamos las nuevas rutas
+app.use('/api/habits', habitRoutes);
+app.use('/api/process', processRoute);
 
 // Ruta de prueba
 app.get('/api/health', (req, res) => {

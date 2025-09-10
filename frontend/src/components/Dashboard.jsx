@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { useAuth } from '../context/AuthContext'; // Importa el useAuth real
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { getProcess } from '../services/processApi';
 import './Dashboard.css';
 
 // --- Componente de Progreso con Barra ---
@@ -110,18 +111,48 @@ const Dashboard = () => {
   const { user, setUser } = useAuth(); // Usa el contexto real de autenticación
   const [showHabitTracker, setShowHabitTracker] = useState(false);
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [loadingStats, setLoadingStats] = useState(true);
+  const [userStats, setUserStats] = useState({
+    username: user?.username || user?.name || 'Usuario',
+    email: user?.email || '',
+    role: user?.role || 'user',
+    streak: user?.streak || 0,
+    total_points: user?.total_points || 0,
+    level: user?.level || 1,
+    next_level: user?.next_level || 1000
+  });
 
-  // Datos por defecto en caso de que el usuario no tenga estos campos
-  const userData = user || {};
-  const userStats = {
-    username: userData.username || userData.name || 'Usuario',
-    email: userData.email || '',
-    role: userData.role || 'user',
-    streak: userData.streak || 0,
-    total_points: userData.total_points || 0,
-    level: userData.level || 1,
-    next_level: userData.next_level || 1000
+   const fetchUserStats = async () => {
+    try {
+      setLoadingStats(true);
+      
+      // Usar el servicio getProcess con el ID del usuario
+      const response = await getProcess(user.id);
+      
+      if (response.success) {
+        setUserStats(prev => ({
+          ...prev,
+          ...response.stats,
+          username: response.stats?.username || user?.username || user?.name || 'Usuario',
+          email: response.stats?.email || user?.email || '',
+          role: response.stats?.role || user?.role || 'user'
+        }));
+      } else {
+        console.error('Error en la respuesta del servidor:', response.message);
+      }
+    } catch (error) {
+      console.error('Error obteniendo estadísticas:', error);
+    } finally {
+      setLoadingStats(false);
+    }
   };
+
+  // Ejecutar la función al cargar el componente
+  useEffect(() => {
+    if (user && user.id) {
+      fetchUserStats();
+    }
+  }, [user]);
 
   // Logros de ejemplo (puedes mover esto a tu backend después)
   const achievements = [
