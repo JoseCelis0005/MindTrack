@@ -132,7 +132,7 @@ body {
 }
 
 .stat-card {
-    background:#cbd5e0;
+    background:#cbd5e0 !important;
     padding: 1.5rem;
     border-radius: 16px;
     backdrop-filter: blur(10px);
