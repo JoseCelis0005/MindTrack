@@ -7,7 +7,7 @@ const cors = require('cors');
 const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
 const habitRoutes = require('./routes/habit');
-const processRoute = require('./routes/process')
+const processRoutes = require('./routes/process')
 
 const app = express();
 
@@ -19,7 +19,7 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/habits', habitRoutes);
-app.use('/api/process', processRoute);
+app.use('/api/process', processRoutes);
 
 // Ruta de prueba
 app.get('/api/health', (req, res) => {
