@@ -13,60 +13,6 @@ const AdminDashboard = () => {
   const [sortField, setSortField] = useState('created_at');
   const [sortOrder, setSortOrder] = useState('desc');
 
-  // Datos de ejemplo (simulando respuesta de API)
-  const mockUsers = [
-    {
-      id: 1,
-      username: 'maria_garcia',
-      email: 'maria@uts.edu.co',
-      role: 'student',
-      streak: 15,
-      total_points: 4280,
-      created_at: '2024-01-15',
-      last_login: '2024-03-20'
-    },
-    {
-      id: 2,
-      username: 'carlos_rodriguez',
-      email: 'carlos@uts.edu.co',
-      role: 'student',
-      streak: 8,
-      total_points: 2150,
-      created_at: '2024-02-10',
-      last_login: '2024-03-20'
-    },
-    {
-      id: 3,
-      username: 'ana_martinez',
-      email: 'ana@uts.edu.co',
-      role: 'student',
-      streak: 22,
-      total_points: 5670,
-      created_at: '2024-01-05',
-      last_login: '2024-03-19'
-    },
-    {
-      id: 4,
-      username: 'juan_perez',
-      email: 'juan@uts.edu.co',
-      role: 'admin',
-      streak: 30,
-      total_points: 8900,
-      created_at: '2024-01-01',
-      last_login: '2024-03-20'
-    },
-    {
-      id: 5,
-      username: 'laura_sanchez',
-      email: 'laura@uts.edu.co',
-      role: 'student',
-      streak: 5,
-      total_points: 1200,
-      created_at: '2024-03-01',
-      last_login: '2024-03-20'
-    }
-  ];
-
   useEffect(() => {
     const fetchUsers = async () => {
       try {
@@ -267,7 +213,7 @@ const AdminDashboard = () => {
                 <th onClick={() => handleSort('last_login')}>
                   Última conexión {sortField === 'last_login' && (sortOrder === 'asc' ? '↑' : '↓')}
                 </th>
-                <th>Estado</th>
+                {/*<th>Estado</th>*/}
               </tr>
             </thead>
             <tbody>
@@ -304,14 +250,14 @@ const AdminDashboard = () => {
                         {new Date(user.last_login).toLocaleDateString()}
                       </span>
                     </td>
-                    <td>
+                    {/*<td>
                       <span 
                         className="status-badge"
                         style={{ backgroundColor: status.color }}
                       >
                         {status.text}
                       </span>
-                    </td>
+                    </td>*/}
                   </tr>
                 );
               })}
