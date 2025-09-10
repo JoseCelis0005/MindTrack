@@ -1,20 +1,6 @@
-import React, { useState, createContext, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useAuth } from '../context/AuthContext'; // Importa el useAuth real
 import './Dashboard.css';
-
-// --- Contexto de Autenticación ---
-const mockUser = {
-  username: 'Alex',
-  email: 'alex@example.com',
-  role: 'admin',
-  streak: 15,
-  total_points: 4280,
-  level: 7,
-  next_level: 5000
-};
-
-const AuthContext = createContext();
-const useAuth = () => useContext(AuthContext);
 
 // --- Componente de Progreso con Barra ---
 const ProgressBar = ({ current, max, height = 12, showText = true }) => {
@@ -106,8 +92,8 @@ const HabitTracker = ({ onHabitsRecorded, onCancel }) => {
           </button>
           <button 
             onClick={() => onHabitsRecorded({ 
-              streak: mockUser.streak + 1, 
-              total_points: mockUser.total_points + (completedCount * 20) 
+              streak: 1, // Esto se actualizará desde el usuario real
+              total_points: 0 // Esto se actualizará desde el usuario real
             })} 
             className="btn-primary"
           >
@@ -120,25 +106,41 @@ const HabitTracker = ({ onHabitsRecorded, onCancel }) => {
 };
 
 // --- Componente Principal del Dashboard ---
-const Dashboard = ({ setCurrentView }) => {
-  const { user, setUser } = useAuth();
+const Dashboard = () => {
+  const { user, setUser } = useAuth(); // Usa el contexto real de autenticación
   const [showHabitTracker, setShowHabitTracker] = useState(false);
   const [activeTab, setActiveTab] = useState('dashboard');
 
-  // Navegación simulada
-  const navigate = (path) => {
-    alert(`Navegando a: ${path}`);
+  // Datos por defecto en caso de que el usuario no tenga estos campos
+  const userData = user || {};
+  const userStats = {
+    username: userData.username || userData.name || 'Usuario',
+    email: userData.email || '',
+    role: userData.role || 'user',
+    streak: userData.streak || 0,
+    total_points: userData.total_points || 0,
+    level: userData.level || 1,
+    next_level: userData.next_level || 1000
   };
 
-  // Logros de ejemplo
+  // Logros de ejemplo (puedes mover esto a tu backend después)
   const achievements = [
-    { icon: '🔥', title: 'Racha de 7 días', description: 'Completa hábitos por 7 días seguidos', unlocked: true },
-    { icon: '💪', title: 'Deportista', description: 'Ejercicio 3 veces en una semana', unlocked: true },
+    { icon: '🔥', title: 'Racha de 7 días', description: 'Completa hábitos por 7 días seguidos', unlocked: userStats.streak >= 7 },
+    { icon: '💪', title: 'Deportista', description: 'Ejercicio 3 veces en una semana', unlocked: false },
     { icon: '📚', title: 'Lector ávido', description: 'Leer 5 días consecutivos', unlocked: false },
-    { icon: '🧠', title: 'Meditador', description: 'Meditar 10 min por 5 días', unlocked: true },
-    { icon: '⭐', title: 'Primeros pasos', description: 'Registra tu primer hábito', unlocked: true },
-    { icon: '🏆', title: 'Maestro de hábitos', description: 'Completa todos los hábitos por 30 días', unlocked: false }
+    { icon: '🧠', title: 'Meditador', description: 'Meditar 10 min por 5 días', unlocked: false },
+    { icon: '⭐', title: 'Primeros pasos', description: 'Registra tu primer hábito', unlocked: userStats.total_points > 0 },
+    { icon: '🏆', title: 'Maestro de hábitos', description: 'Completa todos los hábitos por 30 días', unlocked: userStats.streak >= 30 }
   ];
+
+  if (!user) {
+    return (
+      <div className="loading-container">
+        <div className="loading-spinner"></div>
+        <p>Cargando datos del usuario...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="app-container">
@@ -147,31 +149,20 @@ const Dashboard = ({ setCurrentView }) => {
         <div className="header-content">
           <h1>MindTrack</h1>
           <div className="user-menu">
-            <span>Hola, {user.username}</span>
+            <span>Hola, {userStats.username}</span>
             <div className="user-avatar">
-              {user.username.charAt(0).toUpperCase()}
+              {userStats.username.charAt(0).toUpperCase()}
             </div>
           </div>
         </div>
       </header>
-
-      {/* Navigation */}
-      {/*<nav className="app-nav">
-        <button className="nav-btn" onClick={() => navigate('/')}>📊 Dashboard</button>
-        <button className="nav-btn" onClick={() => navigate('/habits')}>✅ Hábitos</button>
-        <button className="nav-btn" onClick={() => navigate('/achievements')}>🏆 Logros</button>
-        <button className="nav-btn" onClick={() => navigate('/Profile')}>👤 Perfil</button>
-        {user.role === 'admin' && (
-          <button className="nav-btn" onClick={() => navigate('/admin')}>⚙️ Admin</button>
-        )}
-      </nav>*/}
 
       {/* Main Content */}
       <main className="app-main">
         {activeTab === 'dashboard' && (
           <div className="dashboard-content">
             <div className="welcome-banner">
-              <h2>¡Bienvenido de vuelta, {user.username}! 👋</h2>
+              <h2>¡Bienvenido de vuelta, {userStats.username}! 👋</h2>
               <p>Continúa tu journey hacia mejores hábitos</p>
             </div>
 
@@ -179,7 +170,7 @@ const Dashboard = ({ setCurrentView }) => {
               <div className="stat-card primary">
                 <div className="stat-icon">🔥</div>
                 <div className="stat-info">
-                  <h3>{user.streak}</h3>
+                  <h3>{userStats.streak}</h3>
                   <p>Días de racha</p>
                 </div>
               </div>
@@ -187,7 +178,7 @@ const Dashboard = ({ setCurrentView }) => {
               <div className="stat-card secondary">
                 <div className="stat-icon">⭐</div>
                 <div className="stat-info">
-                  <h3>{user.total_points}</h3>
+                  <h3>{userStats.total_points}</h3>
                   <p>Puntos totales</p>
                 </div>
               </div>
@@ -195,9 +186,9 @@ const Dashboard = ({ setCurrentView }) => {
               <div className="stat-card tertiary">
                 <div className="stat-icon">📈</div>
                 <div className="stat-info">
-                  <h3>Nvl. {user.level}</h3>
+                  <h3>Nvl. {userStats.level}</h3>
                   <p>Progreso al siguiente nivel</p>
-                  <ProgressBar current={user.total_points} max={user.next_level} />
+                  <ProgressBar current={userStats.total_points} max={userStats.next_level} />
                 </div>
               </div>
               
@@ -241,14 +232,14 @@ const Dashboard = ({ setCurrentView }) => {
                 <div className="activity-item">
                   <span className="activity-icon">🔥</span>
                   <div className="activity-details">
-                    <p>Racha de 15 días consecutivos</p>
+                    <p>Racha de {userStats.streak} días consecutivos</p>
                     <small>Ayer • +150 puntos</small>
                   </div>
                 </div>
                 <div className="activity-item">
                   <span className="activity-icon">🏆</span>
                   <div className="activity-details">
-                    <p>Desbloqueaste el logro "Meditador"</p>
+                    <p>Desbloqueaste el logro "Primeros pasos"</p>
                     <small>Hace 3 días</small>
                   </div>
                 </div>
@@ -285,6 +276,7 @@ const Dashboard = ({ setCurrentView }) => {
       {showHabitTracker && (
         <HabitTracker
           onHabitsRecorded={(updatedStats) => {
+            // Aquí deberías hacer una llamada a tu API para actualizar los datos
             setUser({ ...user, ...updatedStats });
             setShowHabitTracker(false);
           }}
@@ -295,18 +287,4 @@ const Dashboard = ({ setCurrentView }) => {
   );
 };
 
-// --- Componente Raíz de la Aplicación ---
-const App = () => {
-  const [user, setUser] = useState(mockUser);
-  
-  return (
-    <AuthContext.Provider value={{ user, setUser }}>
-      <style>{`
-        
-      `}</style>
-      <Dashboard />
-    </AuthContext.Provider>
-  );
-};
-
-export default App;
+export default Dashboard;
