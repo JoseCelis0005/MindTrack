@@ -42,8 +42,6 @@ export const updateProfile = (profileData) => {
   return api.put('/auth/update-profile', profileData);
 };
 
-// CORREGIDO Y COMPLETADO: Esta es la función que estaba causando el error 404.
-// Ahora apunta a la URL correcta y usa la instancia de 'api'.
 export const recordHabits = (habitData) => {
   // La URL completa será: http://localhost:5000/api/habits/record
   return api.post('/habits/record', habitData);

@@ -1,5 +1,5 @@
 // models/UserAchievement.js
-const { supabase } = require('../config/supabaseClient');
+const  supabase  = require('../config/supabaseClient');
 
 const UserAchievement = {
   getByUserId: async (userId) => {

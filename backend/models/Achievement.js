@@ -1,7 +1,18 @@
 // models/Achievement.js
-const { supabase } = require('../config/supabaseClient');
+const  supabase  = require('../config/supabaseClient');
 
 const Achievement = {
+
+  findByName: async (name) => {
+    const { data, error } = await supabase
+      .from('achievements')
+      .select('*')
+      .eq('name', name)
+      .single();
+    
+    if (error && error.code !== 'PGRST116') throw error; // Ignora el error "no encontrado"
+    return data;
+  },
   // Obtener todos los logros
   getAll: async () => {
     const { data, error } = await supabase

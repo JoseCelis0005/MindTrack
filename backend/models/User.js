@@ -106,8 +106,33 @@ class User {
       console.error('Error al actualizar estadísticas del usuario (RPC):', error);
       throw error;
     }
-    // La función RPC de Supabase devuelve un array, tomamos el primer resultado.
     return data[0];
+  }
+  
+  /**
+   * Añade puntos de logros al total de un usuario.
+   * @param {number} userId - El ID del usuario.
+   * @param {number} pointsToAdd - La cantidad de puntos a añadir.
+   * @returns {object} Objeto con el nuevo total de puntos.
+   */
+  static async addAchievementPoints(userId, pointsToAdd) {
+    const currentUser = await this.findById(userId);
+    if (!currentUser) throw new Error('Usuario no encontrado para sumar puntos.');
+    
+    const newTotalPoints = currentUser.total_points + pointsToAdd;
+
+    const { data, error } = await supabase
+      .from('users')
+      .update({ total_points: newTotalPoints })
+      .eq('id', userId)
+      .select('id, total_points')
+      .single();
+
+    if (error) {
+      console.error('Error al añadir puntos de logro:', error);
+      throw error;
+    }
+    return data;
   }
 
   /**
