@@ -1,4 +1,4 @@
-const { supabase } = require('../config/supabaseClient');
+const  supabase  = require('../config/supabaseClient');
 const jwt = require('jsonwebtoken');
 const DailyEntry = require('../models/DailyEntry');
 const UserPoint = require('../models/UserPoint');
