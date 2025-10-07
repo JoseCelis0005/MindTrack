@@ -11,7 +11,15 @@ pipeline {
         stage('Construir imágenes Docker') {
             steps {
                 script {
-                    // ✅ CAMBIO AQUÍ: de "compose" a "compose"
+                    // Paso 1: Crear el archivo .env a partir de la credencial de Jenkins
+                    withCredentials([string(credentialsId: 'backend-env-file', variable: 'ENV_FILE_CONTENT')]) {
+                        echo 'Creando archivo .env para el backend...'
+                        // Escribe el contenido de la credencial en el archivo backend/.env
+                        sh 'echo "$ENV_FILE_CONTENT" > backend/.env'
+                    }
+                    
+                    // Paso 2: Ahora sí, construir las imágenes
+                    echo 'Construyendo las imágenes Docker...'
                     sh 'docker-compose build'
                 }
             }
@@ -20,7 +28,6 @@ pipeline {
         stage('Levantar contenedores') {
             steps {
                 script {
-                    // ✅ CAMBIO AQUÍ: de "compose" a "compose"
                     sh 'docker-compose up -d'
                 }
             }
@@ -33,3 +40,5 @@ pipeline {
         }
     }
 }
+
+
