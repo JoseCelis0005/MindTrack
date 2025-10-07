@@ -1,13 +1,13 @@
-
 pipeline {
     agent any
 
     stages {
         stage('Clonar repositorio') {
             steps {
-                git branch: 'main',
-                    url: 'https://github.com/JoseCelis0005/MindTrack.git',
-                    credentialsId: 'github-token'
+                // ✅ Forma correcta y estándar.
+                // Este comando utiliza la configuración del repositorio 
+                // que ya definiste en el Job de Jenkins.
+                checkout scm 
             }
         }
 
