@@ -4,9 +4,6 @@ pipeline {
     stages {
         stage('Clonar repositorio') {
             steps {
-                // ✅ Forma correcta y estándar.
-                // Este comando utiliza la configuración del repositorio 
-                // que ya definiste en el Job de Jenkins.
                 checkout scm 
             }
         }
@@ -14,7 +11,8 @@ pipeline {
         stage('Construir imágenes Docker') {
             steps {
                 script {
-                    sh 'docker compose build'
+                    // ✅ CAMBIO AQUÍ: de "compose" a "compose"
+                    sh 'docker-compose build'
                 }
             }
         }
@@ -22,7 +20,8 @@ pipeline {
         stage('Levantar contenedores') {
             steps {
                 script {
-                    sh 'docker compose up -d'
+                    // ✅ CAMBIO AQUÍ: de "compose" a "compose"
+                    sh 'docker-compose up -d'
                 }
             }
         }
