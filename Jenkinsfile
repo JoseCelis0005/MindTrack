@@ -14,8 +14,12 @@ pipeline {
                     // Usamos las credenciales de Jenkins para crear el archivo .env
                     withCredentials([string(credentialsId: 'backend-env-file', variable: 'ENV_FILE_CONTENT')]) {
                         echo 'Creando archivo .env para el backend...'
-                        // ✅ CAMBIO: Usamos 'printf' en lugar de 'echo' para mayor fiabilidad
                         sh 'printf "%s" "$ENV_FILE_CONTENT" > backend/.env'
+                        
+                        // ✅ PASO DE DEPURACIÓN AÑADIDO: Mostramos el contenido del archivo creado
+                        echo '---- INICIO: Contenido del .env creado ----'
+                        sh 'cat backend/.env'
+                        echo '---- FIN: Contenido del .env creado ----'
                     }
                     
                     echo 'Construyendo las imágenes Docker...'
@@ -46,6 +50,7 @@ pipeline {
         }
     }
 }
+
 
 
 
