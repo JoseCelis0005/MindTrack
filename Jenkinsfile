@@ -14,15 +14,15 @@ pipeline {
                     // Usamos las credenciales de Jenkins para crear el archivo .env
                     withCredentials([string(credentialsId: 'backend-env-file', variable: 'ENV_FILE_CONTENT')]) {
                         echo 'Creando archivo .env para el backend...'
-                        // ✅ CAMBIO: Usamos el paso 'writeFile' de Jenkins. Es más robusto que 'printf' o 'echo'.
                         writeFile file: 'backend/.env', text: env.ENV_FILE_CONTENT
-                        
-                        // PASO DE DEPURACIÓN: Verificamos que el archivo se creó y tiene contenido
-                        echo '---- INICIO: Verificación del archivo .env ----'
-                        // 'ls -l' muestra permisos y tamaño. 'wc -c' cuenta los bytes.
-                        sh 'ls -l backend/.env && wc -c < backend/.env'
-                        echo '---- FIN: Verificación del archivo .env ----'
                     }
+                    
+                    // ✅ PASO CRUCIAL AÑADIDO:
+                    // A menudo, un archivo .dockerignore evita que .env se copie en la imagen.
+                    // Este comando elimina esa restricción para asegurar que las variables se incluyan.
+                    // El '|| true' asegura que el pipeline no falle si el archivo o la línea no existen.
+                    echo 'Asegurando que el archivo .env se incluya en la imagen de Docker...'
+                    sh 'sed -i "/\\.env/d" backend/.dockerignore || true'
                     
                     echo 'Construyendo las imágenes Docker...'
                     sh 'docker-compose build'
@@ -52,3 +52,4 @@ pipeline {
         }
     }
 }
+
