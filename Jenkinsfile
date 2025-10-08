@@ -11,9 +11,11 @@ pipeline {
         stage('Construir imágenes Docker') {
             steps {
                 script {
+                    // Usamos las credenciales de Jenkins para crear el archivo .env
                     withCredentials([string(credentialsId: 'backend-env-file', variable: 'ENV_FILE_CONTENT')]) {
                         echo 'Creando archivo .env para el backend...'
-                        sh 'echo "$ENV_FILE_CONTENT" > backend/.env'
+                        // ✅ CAMBIO: Usamos 'printf' en lugar de 'echo' para mayor fiabilidad
+                        sh 'printf "%s" "$ENV_FILE_CONTENT" > backend/.env'
                     }
                     
                     echo 'Construyendo las imágenes Docker...'
@@ -25,11 +27,9 @@ pipeline {
         stage('Levantar contenedores') {
             steps {
                 script {
-                    // ✅ PASO AÑADIDO: Limpiar cualquier ejecución anterior
                     echo "Deteniendo y eliminando contenedores antiguos..."
                     sh 'docker-compose down'
 
-                    // Ahora sí, levantar los nuevos contenedores
                     echo "Levantando los nuevos contenedores..."
                     sh 'docker-compose up -d'
                 }
@@ -38,7 +38,6 @@ pipeline {
 
         stage('Verificar contenedores') {
             steps {
-                // Pequeña pausa para dar tiempo a que los contenedores se estabilicen
                 sleep(time: 5, unit: 'SECONDS')
                 
                 echo "Verificando los contenedores en ejecución..."
@@ -47,4 +46,6 @@ pipeline {
         }
     }
 }
+
+
 
