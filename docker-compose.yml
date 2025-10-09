@@ -5,22 +5,16 @@ services:
     build: ./backend
     container_name: mindtrack-backend
     ports:
-      - "5000:5000"
-    # ✅ CAMBIO: Esta sección le dice a Docker Compose que espere estas variables
-    # del entorno y las inyecte directamente en el contenedor.
-    environment:
-      - SUPABASE_URL=${SUPABASE_URL}
-      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
-      - JWT_SECRET=${JWT_SECRET}
-      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN}
-      - FRONTEND_URL=${FRONTEND_URL}
+      - "5000:3000" # 👈 tu backend expone el puerto 3000 dentro del contenedor
+    env_file:
+      - ./backend/.env  # 👈 usa el .env directamente (más limpio y seguro)
     restart: always
 
   frontend:
     build: ./frontend
     container_name: mindtrack-frontend
     ports:
-        - "3000:80"
+      - "3000:80"
     depends_on:
       - backend
     restart: always
