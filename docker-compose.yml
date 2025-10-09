@@ -5,7 +5,7 @@ services:
     build: ./backend
     container_name: mindtrack-backend
     ports:
-      - "5000:3000" # 👈 tu backend expone el puerto 3000 dentro del contenedor
+      - "5000:5000" # 👈 tu backend expone el puerto 3000 dentro del contenedor
     env_file:
       - ./backend/.env  # 👈 usa el .env directamente (más limpio y seguro)
     restart: always
