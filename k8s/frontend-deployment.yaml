@@ -1,0 +1,20 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-deployment
+spec:
+  replicas: 2 # También queremos 2 copias del frontend para alta disponibilidad
+  selector:
+    matchLabels:
+      app: mindtrack-frontend
+  template:
+    metadata:
+      labels:
+        app: mindtrack-frontend
+    spec:
+      containers:
+        - name: frontend-container
+          image: luna3030/mindtrack-frontend:latest # Usa la imagen de Docker Hub
+          ports:
+            - containerPort: 80

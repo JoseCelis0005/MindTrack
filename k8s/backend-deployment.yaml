@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+spec:
+  replicas: 2 # ¡Magia de K8s! Le pedimos que siempre haya 2 copias de nuestro backend funcionando.
+  selector:
+    matchLabels:
+      app: mindtrack-backend
+  template:
+    metadata:
+      labels:
+        app: mindtrack-backend
+    spec:
+      containers:
+        - name: backend-container
+          image: luna3030/mindtrack-backend:latest # Usa la imagen que subimos a Docker Hub
+          ports:
+            - containerPort: 5000
+          # Importante: Le pasamos las variables de entorno que necesita el backend.
+          # Kubernetes las obtendrá de un "Secret" que crearemos más adelante.
+          envFrom:
+            - secretRef:
+                name: backend-secrets

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-service
+spec:
+  type: NodePort # Un tipo de servicio simple para exponer la app en un entorno local
+  selector:
+    app: mindtrack-frontend # Conecta este servicio a los pods del frontend
+  ports:
+    - protocol: TCP
+      port: 80 # El puerto del servicio
+      targetPort: 80 # El puerto de los contenedores del frontend (Nginx)
+      # NodePort: K8s expondrá este servicio en un puerto aleatorio (ej. 30000-32767) en la IP de tu nodo.
