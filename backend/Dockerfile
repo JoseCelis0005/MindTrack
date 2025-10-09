@@ -1,17 +1,12 @@
-# Imagen base
 FROM node:18
 
-# Directorio de trabajo dentro del contenedor
 WORKDIR /app
 
-# Copiar solo el contenido del backend
-COPY . .
-
-# Instalar dependencias
+COPY package*.json ./
 RUN npm install
 
-# Exponer el puerto en el que corre tu servidor (ajusta si usas otro)
+COPY . .
+
 EXPOSE 3000
 
-# Comando para ejecutar la app
 CMD ["npm", "start"]
