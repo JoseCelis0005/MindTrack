@@ -46,9 +46,10 @@ const habitController = {
           total_points: userStatsUpdate.total_points,
         }
       });
-    } catch (error) {
-      console.error('Error al registrar hábitos:', error);
-      res.status(500).json({ error: 'Error interno del servidor.' });
+    }  catch (error) {
+        console.error('Error al registrar hábitos:', error.message);
+        console.error(error.stack);
+        res.status(500).json({ error: 'Error interno del servidor.' });
     }
   },
 };
