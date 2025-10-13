@@ -284,7 +284,7 @@ const AdminDashboard = () => {
           </div>
           <div className="summary-card">
             <span className="summary-number">
-              {users.filter(u => new Date(u.last_login).toDateString() === new Date().toDateString()).length}
+              {users.filter(u => u.has_entries_today).length}
             </span>
             <span className="summary-label">Activos hoy</span>
           </div>

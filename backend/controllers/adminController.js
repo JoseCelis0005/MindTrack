@@ -5,6 +5,8 @@ const adminController = {
     // Obtener todos los usuarios
     getUsers: async (req, res) => {
         try {
+            const today = new Date().toISOString().split('T')[0];
+            
             const { data: users, error } = await supabase
                 .from('users')
                 .select('id, username, email, role, streak, total_points, created_at')
@@ -13,6 +15,23 @@ const adminController = {
             if (error) {
                 console.error('Error al obtener usuarios:', error);
                 return res.status(500).json({ message: 'Error al obtener usuarios' });
+            }
+
+            const { data: activeUsers, error: activeError } = await supabase
+                .from('daily_entries')
+                .select('user_id')
+                .eq('entry_date', today)
+                .not('user_id', 'is', null);
+
+            if (activeError) {
+                console.error('Error al obtener usuarios activos:', activeError);
+            }
+
+            const activeUserIds = new Set();
+            if (activeUsers) {
+                activeUsers.forEach(entry => {
+                activeUserIds.add(entry.user_id);
+                });
             }
 
             // Formato para frontend
@@ -24,6 +43,8 @@ const adminController = {
                 streak: user.streak || 0,
                 total_points: user.total_points || 0,
                 created_at: user.created_at,
+                has_entries_today: activeUserIds.has(user.id),
+                last_login: user.created_at // temporal
             }));
 
             res.json(formattedUsers);
