@@ -123,15 +123,63 @@ const habitConfigController = {
   getAvailableAchievements: async (req, res) => {
     try {
       const { habitId } = req.params;
+      console.log('🟢 [1] Obteniendo logros para hábito:', habitId);
       
       if (!habitId) {
+        console.log('❌ [2] habitId no proporcionado');
         return res.status(400).json({ error: 'habitId es requerido' });
       }
 
+      console.log('🟢 [3] Llamando a Habits.getAvailableAchievements');
       const achievements = await Habits.getAvailableAchievements(habitId);
+      
+      console.log('✅ [4] Logros encontrados:', {
+        available: achievements.available?.length || 0,
+        linked: achievements.linked?.length || 0
+      });
+      
+      res.json(achievements);
+      
+    } catch (error) {
+      res.status(500).json({ 
+        error: 'Error interno del servidor',
+        details: process.env.NODE_ENV === 'development' ? error.message : undefined
+      });
+    }
+  },
+
+  createAchievement: async (req, res) => {
+    try {
+      const achievementData = req.body;
+      
+      if (!achievementData.name) {
+        return res.status(400).json({ error: 'El nombre del logro es requerido' });
+      }
+
+      // Esta función debe existir en tu modelo
+      const achievement = await Habits.createAchievement(achievementData);
+      res.status(201).json(achievement);
+      
+    } catch (error) {
+      res.status(500).json({ 
+        error: 'Error interno del servidor',
+        details: process.env.NODE_ENV === 'development' ? error.message : undefined
+      });
+    }
+  },
+
+  getAllAchievements: async (req, res) => {
+    try {
+      const { data: achievements, error } = await supabase
+        .from('achievements')
+        .select('*')
+        .order('name', { ascending: true });
+
+      if (error) throw error;
+      
       res.json(achievements);
     } catch (error) {
-      console.error('Error al obtener logros disponibles:', error);
+      console.error('Error al obtener logros:', error);
       res.status(500).json({ error: 'Error interno del servidor' });
     }
   }

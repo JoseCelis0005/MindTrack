@@ -163,29 +163,56 @@ const Habits = {
 
   // Obtener logros disponibles para vincular
   getAvailableAchievements: async (habitId) => {
-    // Obtener todos los logros
-    const { data: allAchievements, error } = await supabase
+    try {
+      
+      // Obtener todos los logros
+      const { data: allAchievements, error } = await supabase
+        .from('achievements')
+        .select('*')
+        .order('name', { ascending: true });
+
+      if (error) {
+        console.error('❌ [Habits] Error obteniendo logros:', error);
+        throw error;
+      }
+
+      console.log(`🟢 [Habits] Total de logros encontrados: ${allAchievements.length}`);
+
+      // Obtener logros ya vinculados a este hábito
+      const { data: habit, error: habitError } = await supabase
+        .from('habits')
+        .select('linked_achievements')
+        .eq('id', habitId)
+        .single();
+
+      if (habitError && habitError.code !== 'PGRST116') {
+        console.error('❌ [Habits] Error obteniendo hábito:', habitError);
+        throw habitError;
+      }
+
+      const linkedIds = habit?.linked_achievements || [];
+
+      // Separar logros disponibles y vinculados
+      const available = allAchievements.filter(ach => !linkedIds.includes(ach.id));
+      const linked = allAchievements.filter(ach => linkedIds.includes(ach.id));
+
+      return { available, linked };
+    } catch (error) {
+      console.error('❌ [Habits] Error en getAvailableAchievements:', error);
+      throw error;
+    }
+  },
+
+  createAchievement: async (achievementData) => {
+    const { data, error } = await supabase
       .from('achievements')
-      .select('*')
-      .order('name', { ascending: true });
-
-    if (error) throw error;
-
-    // Obtener logros ya vinculados a este hábito
-    const { data: habit } = await supabase
-      .from('habits')
-      .select('linked_achievements')
-      .eq('id', habitId)
+      .insert([achievementData])
+      .select()
       .single();
 
-    const linkedIds = habit?.linked_achievements || [];
-
-    // Separar logros disponibles y vinculados
-    const available = allAchievements.filter(ach => !linkedIds.includes(ach.id));
-    const linked = allAchievements.filter(ach => linkedIds.includes(ach.id));
-
-    return { available, linked };
-  }
+    if (error) throw error;
+    return data;
+  },
 };
 
 module.exports = Habits;

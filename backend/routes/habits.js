@@ -14,4 +14,7 @@ router.post('/link-achievement', habitConfigController.linkAchievement);
 router.post('/unlink-achievement', habitConfigController.unlinkAchievement);
 router.get('/:habitId/available-achievements', habitConfigController.getAvailableAchievements);
 
+router.post('/create-achievement', habitConfigController.createAchievement);
+router.get('/achievements', habitConfigController.getAllAchievements);
+
 module.exports = router;

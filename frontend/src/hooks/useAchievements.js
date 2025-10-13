@@ -1,5 +1,11 @@
 // hooks/useAchievements.js
 import { useState } from 'react';
+import { 
+  getAvailableAchievements, 
+  linkAchievement, 
+  unlinkAchievement, 
+  createAchievement 
+} from '../services/achievementsApi';
 
 export const useAchievements = () => {
   const [showAchievementsModal, setShowAchievementsModal] = useState(false);
@@ -7,21 +13,24 @@ export const useAchievements = () => {
   const [availableAchievements, setAvailableAchievements] = useState([]);
   const [linkedAchievements, setLinkedAchievements] = useState([]);
   const [loadingAchievements, setLoadingAchievements] = useState(false);
+  const [error, setError] = useState(null);
 
   const openAchievementsModal = async (habit) => {
     try {
       setSelectedHabit(habit);
       setLoadingAchievements(true);
+      setError(null);
       
-      const response = await fetch(`/api/conf_habits/${habit.id}/available-achievements`);
-      const data = await response.json();
+      const data = await getAvailableAchievements(habit.id);
       
       setAvailableAchievements(data.available || []);
       setLinkedAchievements(data.linked || []);
       setShowAchievementsModal(true);
     } catch (error) {
-      console.error('Error cargando logros:', error);
-      throw error;
+      console.error('❌ Error cargando logros:', error);
+      setError(error.response?.data?.error || error.message);
+      // Aún mostramos el modal pero con error
+      setShowAchievementsModal(true);
     } finally {
       setLoadingAchievements(false);
     }
@@ -32,48 +41,58 @@ export const useAchievements = () => {
     setSelectedHabit(null);
     setAvailableAchievements([]);
     setLinkedAchievements([]);
+    setError(null);
   };
 
-  const linkAchievement = async (achievementId) => {
+  const handleLinkAchievement = async (achievementId) => {
     try {
-      const response = await fetch('/api/conf_habits/link-achievement', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          habitId: selectedHabit.id,
-          achievementId: achievementId
-        })
-      });
+      setError(null);
       
-      if (response.ok) {
-        const achievement = availableAchievements.find(a => a.id === achievementId);
-        setAvailableAchievements(prev => prev.filter(a => a.id !== achievementId));
-        setLinkedAchievements(prev => [...prev, achievement]);
-      }
+      await linkAchievement(selectedHabit.id, achievementId);
+      
+      // Actualizar listas localmente
+      const achievement = availableAchievements.find(a => a.id === achievementId);
+      setAvailableAchievements(prev => prev.filter(a => a.id !== achievementId));
+      setLinkedAchievements(prev => [...prev, achievement]);
+      
     } catch (error) {
       console.error('Error vinculando logro:', error);
+      setError(error.response?.data?.error || error.message);
       throw error;
     }
   };
 
-  const unlinkAchievement = async (achievementId) => {
+  const handleUnlinkAchievement = async (achievementId) => {
     try {
-      const response = await fetch('/api/conf_habits/unlink-achievement', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          habitId: selectedHabit.id,
-          achievementId: achievementId
-        })
-      });
+      setError(null);
       
-      if (response.ok) {
-        const achievement = linkedAchievements.find(a => a.id === achievementId);
-        setLinkedAchievements(prev => prev.filter(a => a.id !== achievementId));
-        setAvailableAchievements(prev => [...prev, achievement]);
-      }
+      await unlinkAchievement(selectedHabit.id, achievementId);
+      
+      // Actualizar listas localmente
+      const achievement = linkedAchievements.find(a => a.id === achievementId);
+      setLinkedAchievements(prev => prev.filter(a => a.id !== achievementId));
+      setAvailableAchievements(prev => [...prev, achievement]);
+      
     } catch (error) {
       console.error('Error desvinculando logro:', error);
+      setError(error.response?.data?.error || error.message);
+      throw error;
+    }
+  };
+
+  const handleCreateAchievement = async (achievementData) => {
+    try {
+      setError(null);
+      
+      const newAchievement = await createAchievement(achievementData);
+      
+      // Agregar el nuevo logro a los disponibles
+      setAvailableAchievements(prev => [...prev, newAchievement]);
+      
+      return newAchievement;
+    } catch (error) {
+      console.error('Error creando logro:', error);
+      setError(error.response?.data?.error || error.message);
       throw error;
     }
   };
@@ -84,9 +103,11 @@ export const useAchievements = () => {
     availableAchievements,
     linkedAchievements,
     loadingAchievements,
+    error,
     openAchievementsModal,
     closeAchievementsModal,
-    linkAchievement,
-    unlinkAchievement
+    linkAchievement: handleLinkAchievement,
+    unlinkAchievement: handleUnlinkAchievement,
+    createAchievement: handleCreateAchievement
   };
 };
