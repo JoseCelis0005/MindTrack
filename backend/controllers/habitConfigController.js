@@ -56,6 +56,16 @@ const habitConfigController = {
       console.error('Error al desactivar hábito:', error);
       res.status(500).json({ error: 'Error interno del servidor' });
     }
+  },
+
+  getActiveHabits: async (req, res) => {
+    try {
+      const habits = await Habits.getAllActive();
+      res.json(habits);
+    } catch (error) {
+      console.error('Error al obtener hábitos activos:', error);
+      res.status(500).json({ error: 'Error interno del servidor' });
+    }
   }
 };
 

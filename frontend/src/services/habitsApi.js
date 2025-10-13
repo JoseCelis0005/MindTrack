@@ -19,3 +19,8 @@ export const deleteHabit = async (id) => {
   const response = await api.delete(`/conf_habits/${id}`);
   return response.data;
 };
+
+export const getActiveHabits = async () => {
+  const response = await api.get('/conf_habits/active');
+  return response.data;
+};

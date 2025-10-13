@@ -1,33 +1,54 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { recordHabits } from '../services/api';
+import { getActiveHabits } from '../services/habitsApi';
+import { recordUserHabits, getUserHabitsToday } from '../services/userHabitsApi';
 import './HabitTracker.css';
 
 const HabitTracker = () => {
-  const { user } = useAuth(); // Solo necesitamos el usuario del contexto
-  const [habits, setHabits] = useState({
-    stress_level: 1,
-    study_hours: 0,
-    sleep_hours: 0,
-    exercise_minutes: 0,
-    diet_quality: 1,
-  });
+  const { user } = useAuth();
+  const [dynamicHabits, setDynamicHabits] = useState([]);
+  const [userHabits, setUserHabits] = useState({});
   const [loading, setLoading] = useState(false);
+  const [loadingHabits, setLoadingHabits] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  // Resetear mensajes al cargar el componente
+  // Cargar hábitos dinámicos y los del usuario para hoy
   useEffect(() => {
-    setError('');
-    setSuccess('');
-  }, []);
+    const loadHabits = async () => {
+      try {
+        setLoadingHabits(true);
+        
+        // Cargar hábitos disponibles
+        const habitsData = await getActiveHabits();
+        setDynamicHabits(habitsData);
+        
+        // Cargar hábitos del usuario para hoy (si existe)
+        if (user?.id) {
+          const todayHabits = await getUserHabitsToday(user.id);
+          const habitsMap = {};
+          todayHabits.forEach(habit => {
+            habitsMap[habit.habit_id] = habit.value;
+          });
+          setUserHabits(habitsMap);
+        }
+      } catch (err) {
+        console.error('Error cargando hábitos:', err);
+        setError('Error al cargar los hábitos disponibles');
+      } finally {
+        setLoadingHabits(false);
+      }
+    };
 
-  const handleChange = (e) => {
-    const value = e.target.type === 'range' ? parseInt(e.target.value, 10) : e.target.value;
-    setHabits({
-      ...habits,
-      [e.target.name]: value,
-    });
+    loadHabits();
+  }, [user]);
+
+  const handleHabitChange = (habitId, value) => {
+    setUserHabits(prev => ({
+      ...prev,
+      [habitId]: parseFloat(value)
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -37,26 +58,23 @@ const HabitTracker = () => {
     setSuccess('');
 
     try {
-      // Preparamos los datos para enviar, incluyendo el ID del usuario.
-      // El backend espera recibir 'userId'.
+      // Preparar datos para enviar
+      const habitsToSave = Object.entries(userHabits).map(([habit_id, value]) => ({
+        habit_id: parseInt(habit_id),
+        value: value
+      }));
+
       const habitData = {
-        ...habits,
-        userId: user.id, 
+        userId: user.id,
+        habits: habitsToSave
       };
       
-      await recordHabits(habitData); // Enviamos el objeto completo
-      setSuccess('¡Hábitos registrados con éxito! +50 puntos 🎉');
+      const result = await recordUserHabits(habitData);
+      setSuccess(result.message);
       
-      // Limpiar el formulario después de 3 segundos
+      // Limpiar mensaje después de 3 segundos
       setTimeout(() => {
         setSuccess('');
-        setHabits({
-          stress_level: 5,
-          study_hours: 2,
-          sleep_hours: 7,
-          exercise_minutes: 30,
-          diet_quality: 3,
-        });
       }, 3000);
       
     } catch (err) {
@@ -66,17 +84,97 @@ const HabitTracker = () => {
     }
   };
 
-  const getStressEmoji = (level) => {
-    if (level <= 3) return '😊';
-    if (level <= 6) return '😐';
-    if (level <= 8) return '😓';
-    return '😫';
+  // Función para renderizar el input según el tipo
+  const renderHabitInput = (habit) => {
+    const currentValue = userHabits[habit.id] || habit.min_value || 0;
+
+    switch (habit.input_type) {
+      case 'range':
+        return (
+          <div className="form-group-slider">
+            <label htmlFor={`habit-${habit.id}`}>
+              <span className="label-icon">{habit.icon}</span>
+              {habit.name}: <strong>{currentValue}{habit.unit ? ` ${habit.unit}` : ''}</strong>
+            </label>
+            <input
+              type="range"
+              id={`habit-${habit.id}`}
+              min={habit.min_value || 0}
+              max={habit.max_value || 100}
+              step={habit.step || 1}
+              value={currentValue}
+              onChange={(e) => handleHabitChange(habit.id, e.target.value)}
+            />
+            <div className="slider-labels">
+              <span>{habit.min_value || 0}{habit.unit}</span>
+              <span>{habit.max_value || 100}{habit.unit}</span>
+            </div>
+            {habit.description && (
+              <div className="habit-description">{habit.description}</div>
+            )}
+          </div>
+        );
+
+      case 'number':
+        return (
+          <div className="form-group-number">
+            <label htmlFor={`habit-${habit.id}`}>
+              <span className="label-icon">{habit.icon}</span>
+              {habit.name}
+            </label>
+            <input
+              type="number"
+              id={`habit-${habit.id}`}
+              min={habit.min_value}
+              max={habit.max_value}
+              step={habit.step || 1}
+              value={currentValue}
+              onChange={(e) => handleHabitChange(habit.id, e.target.value)}
+              placeholder={`Ingresa ${habit.unit || 'valor'}`}
+            />
+            {habit.description && (
+              <div className="habit-description">{habit.description}</div>
+            )}
+          </div>
+        );
+
+      case 'select':
+        return (
+          <div className="form-group-select">
+            <label htmlFor={`habit-${habit.id}`}>
+              <span className="label-icon">{habit.icon}</span>
+              {habit.name}
+            </label>
+            <select
+              id={`habit-${habit.id}`}
+              value={currentValue}
+              onChange={(e) => handleHabitChange(habit.id, e.target.value)}
+            >
+              {habit.options && Object.entries(habit.options).map(([key, label]) => (
+                <option key={key} value={key}>{label}</option>
+              ))}
+            </select>
+            {habit.description && (
+              <div className="habit-description">{habit.description}</div>
+            )}
+          </div>
+        );
+
+      default:
+        return <div>Tipo de input no soportado: {habit.input_type}</div>;
+    }
   };
 
-  const getDietQualityText = (level) => {
-    const qualities = ['Muy mala', 'Mala', 'Regular', 'Buena', 'Excelente'];
-    return qualities[level - 1];
-  };
+  if (loadingHabits) {
+    return (
+      <div className="habit-tracker-page">
+        <div className="loading-container">
+          <div className="loading-spinner"></div>
+          <p>Cargando hábitos...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="habit-tracker-page">
@@ -106,150 +204,39 @@ const HabitTracker = () => {
 
       <div className="habit-tracker-content">
         {error && (
-          <div className="alert-message error">
-            ⚠️ {error}
-          </div>
+          <div className="alert-message error">⚠️ {error}</div>
         )}
         
         {success && (
-          <div className="alert-message success">
-            ✅ {success}
-          </div>
+          <div className="alert-message success">✅ {success}</div>
         )}
 
-        <form onSubmit={handleSubmit} className="habit-form">
-          <div className="form-grid">
-            {/* Nivel de Estrés */}
-            <div className="form-card">
-              <div className="form-group-slider">
-                <label htmlFor="stress_level">
-                  <span className="label-icon">😰</span>
-                  Nivel de Estrés: <strong>{habits.stress_level}/10</strong> {getStressEmoji(habits.stress_level)}
-                </label>
-                <input
-                  type="range"
-                  id="stress_level"
-                  name="stress_level"
-                  min="1"
-                  max="10"
-                  value={habits.stress_level}
-                  onChange={handleChange}
-                  className="stress-slider"
-                />
-                <div className="slider-labels">
-                  <span>1 - Tranquilo</span>
-                  <span>10 - Muy estresado</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Horas de Estudio */}
-            <div className="form-card">
-              <div className="form-group-slider">
-                <label htmlFor="study_hours">
-                  <span className="label-icon">📚</span>
-                  Horas de Estudio: <strong>{habits.study_hours}h</strong>
-                </label>
-                <input
-                  type="range"
-                  id="study_hours"
-                  name="study_hours"
-                  min="0"
-                  max="12"
-                  value={habits.study_hours}
-                  onChange={handleChange}
-                />
-                <div className="slider-labels">
-                  <span>0h</span>
-                  <span>12h</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Horas de Sueño */}
-            <div className="form-card">
-              <div className="form-group-slider">
-                <label htmlFor="sleep_hours">
-                  <span className="label-icon">😴</span>
-                  Horas de Sueño: <strong>{habits.sleep_hours}h</strong>
-                </label>
-                <input
-                  type="range"
-                  id="sleep_hours"
-                  name="sleep_hours"
-                  min="0"
-                  max="12"
-                  value={habits.sleep_hours}
-                  onChange={handleChange}
-                />
-                <div className="slider-labels">
-                  <span>0h</span>
-                  <span>12h</span>
-                </div>
-                <div className="sleep-recommendation">
-                  {habits.sleep_hours < 7 ? '⚠️ Se recomiendan 7-9 horas de sueño' : '✅ Buenas horas de sueño'}
-                </div>
-              </div>
-            </div>
-
-            {/* Ejercicio */}
-            <div className="form-card">
-              <div className="form-group-slider">
-                <label htmlFor="exercise_minutes">
-                  <span className="label-icon">💪</span>
-                  Minutos de Ejercicio: <strong>{habits.exercise_minutes}min</strong>
-                </label>
-                <input
-                  type="range"
-                  id="exercise_minutes"
-                  name="exercise_minutes"
-                  min="0"
-                  max="120"
-                  step="5"
-                  value={habits.exercise_minutes}
-                  onChange={handleChange}
-                />
-                <div className="slider-labels">
-                  <span>0min</span>
-                  <span>120min</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Calidad de Alimentación */}
-            <div className="form-card">
-              <div className="form-group-slider">
-                <label htmlFor="diet_quality">
-                  <span className="label-icon">🍎</span>
-                  Calidad de Alimentación: <strong>{getDietQualityText(habits.diet_quality)}</strong>
-                </label>
-                <input
-                  type="range"
-                  id="diet_quality"
-                  name="diet_quality"
-                  min="1"
-                  max="5"
-                  value={habits.diet_quality}
-                  onChange={handleChange}
-                />
-                <div className="slider-labels">
-                  <span>Muy mala</span>
-                  <span>Excelente</span>
-                </div>
-              </div>
-            </div>
+        {dynamicHabits.length === 0 ? (
+          <div className="empty-state">
+            <p>📭 No hay hábitos configurados</p>
+            <small>Contacta al administrador para configurar los hábitos</small>
           </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="habit-form">
+            <div className="form-grid">
+              {dynamicHabits.map(habit => (
+                <div key={habit.id} className="form-card">
+                  {renderHabitInput(habit)}
+                </div>
+              ))}
+            </div>
 
-          <div className="form-actions">
-            <button
-              type="submit"
-              className="btn-primary large"
-              disabled={loading}
-            >
-              {loading ? '⏳ Guardando...' : '💾 Guardar Hábitos Diarios'}
-            </button>
-          </div>
-        </form>
+            <div className="form-actions">
+              <button
+                type="submit"
+                className="btn-primary large"
+                disabled={loading || dynamicHabits.length === 0}
+              >
+                {loading ? '⏳ Guardando...' : '💾 Guardar Hábitos Diarios'}
+              </button>
+            </div>
+          </form>
+        )}
 
         {/* Información adicional */}
         <div className="info-section">
