@@ -1,31 +1,29 @@
-const { supabase } = require('../config/supabaseClient');
-const jwt = require('jsonwebtoken');
+const supabase = require('../config/supabaseClient');
 const User = require('../models/User');
 
 const adminController = {
-  // Obtener todos los usuarios
+    // Obtener todos los usuarios
     getUsers: async (req, res) => {
         try {
             const { data: users, error } = await supabase
-            .from('users')
-            .select('id, username, email, role, streak, total_points, created_at')
-            .order('created_at', { ascending: false });
+                .from('users')
+                .select('id, username, email, role, streak, total_points, created_at')
+                .order('created_at', { ascending: false });
 
             if (error) {
-            console.error('Error al obtener usuarios:', error);
-            return res.status(500).json({ message: 'Error al obtener usuarios' });
+                console.error('Error al obtener usuarios:', error);
+                return res.status(500).json({ message: 'Error al obtener usuarios' });
             }
 
             // Formato para frontend
             const formattedUsers = users.map(user => ({
-            id: user.id,
-            username: user.username,
-            email: user.email,
-            role: user.role,
-            streak: user.streak || 0,
-            total_points: user.total_points || 0,
-            created_at: user.created_at,
-            last_login: user.updated_at || user.created_at
+                id: user.id,
+                username: user.username,
+                email: user.email,
+                role: user.role,
+                streak: user.streak || 0,
+                total_points: user.total_points || 0,
+                created_at: user.created_at,
             }));
 
             res.json(formattedUsers);
