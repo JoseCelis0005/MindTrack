@@ -66,6 +66,74 @@ const habitConfigController = {
       console.error('Error al obtener hábitos activos:', error);
       res.status(500).json({ error: 'Error interno del servidor' });
     }
+  },
+
+  // Obtener hábitos con logros
+  getHabitsWithAchievements: async (req, res) => {
+    try {
+      const habits = await Habits.getWithAchievements();
+      res.json(habits);
+    } catch (error) {
+      console.error('Error al obtener hábitos con logros:', error);
+      res.status(500).json({ error: 'Error interno del servidor' });
+    }
+  },
+
+  // Vincular logro a hábito
+  linkAchievement: async (req, res) => {
+    try {
+      const { habitId, achievementId } = req.body;
+      
+      if (!habitId || !achievementId) {
+        return res.status(400).json({ error: 'habitId y achievementId son requeridos' });
+      }
+
+      const habit = await Habits.linkAchievement(habitId, achievementId);
+      res.json({ 
+        message: 'Logro vinculado exitosamente', 
+        habit 
+      });
+    } catch (error) {
+      console.error('Error al vincular logro:', error);
+      res.status(500).json({ error: error.message || 'Error interno del servidor' });
+    }
+  },
+
+  // Desvincular logro de hábito
+  unlinkAchievement: async (req, res) => {
+    try {
+      const { habitId, achievementId } = req.body;
+      
+      if (!habitId || !achievementId) {
+        return res.status(400).json({ error: 'habitId y achievementId son requeridos' });
+      }
+
+      const habit = await Habits.unlinkAchievement(habitId, achievementId);
+      res.json({ 
+        message: 'Logro desvinculado exitosamente', 
+        habit 
+      });
+    } catch (error) {
+      console.error('Error al desvincular logro:', error);
+      res.status(500).json({ error: error.message || 'Error interno del servidor' });
+    }
+  },
+
+  // Obtener logros disponibles para un hábito
+  getAvailableAchievements: async (req, res) => {
+    try {
+      const { habitId } = req.params;
+      
+      if (!habitId) {
+        return res.status(400).json({ error: 'habitId es requerido' });
+      }
+
+      const achievements = await Habits.getAvailableAchievements(habitId);
+      res.json(achievements);
+    } catch (error) {
+      console.error('Error al obtener logros disponibles:', error);
+      res.status(500).json({ error: 'Error interno del servidor' });
+    }
   }
 };
 

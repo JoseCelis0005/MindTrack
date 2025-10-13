@@ -8,4 +8,10 @@ router.put('/:id', habitConfigController.updateHabit);
 router.delete('/:id', habitConfigController.deleteHabit);
 router.get('/active', habitConfigController.getActiveHabits);
 
+// Nuevas rutas para logros
+router.get('/with-achievements', habitConfigController.getHabitsWithAchievements);
+router.post('/link-achievement', habitConfigController.linkAchievement);
+router.post('/unlink-achievement', habitConfigController.unlinkAchievement);
+router.get('/:habitId/available-achievements', habitConfigController.getAvailableAchievements);
+
 module.exports = router;
