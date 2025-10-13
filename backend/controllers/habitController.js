@@ -1,5 +1,5 @@
 // controllers/habitController.js
-const GamificationService = require('../models/GamificationService');
+const GamificationService = require('../services/GamificationService');
 const User = require('../models/User');
 const Habit = require('../models/Habit');
 const RecommendationService = require('../models/RecommendationService'); // Asegúrate de importar el servicio
