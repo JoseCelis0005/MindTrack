@@ -7,6 +7,7 @@ import Profile from './components/Profile';
 import Habits from './components/HabitTracker';
 import Achievements from './components/Achievements';
 import Admin from './components/Admin';
+import Conf_Habits from './components/Conf_Habits';
 import './App.css';
 
 function App() {
@@ -43,6 +44,9 @@ function App() {
         <button className="nav-btn" onClick={() => setPage('achievements')}>🏆 Logros</button>
         <button className="nav-btn" onClick={() => setPage('profile')}>👤 Perfil</button>
         {user.role === 'admin' && (
+          <button className="nav-btn" onClick={() => setPage('conf_habits')}>⚙️ Configurar Habitos</button>
+        )}
+        {user.role === 'admin' && (
           <button className="nav-btn" onClick={() => setPage('admin')}>⚙️ Admin</button>
         )}
         <button className="nav-btn" onClick={handleLogout}>🚪 Cerrar Sesión</button>
@@ -52,6 +56,7 @@ function App() {
         {page === 'habits' && <Habits />}
         {page === 'achievements' && <Achievements />}
         {page === 'profile' && <Profile />}
+        {page === 'conf_habits' && <Conf_Habits />}
         {page === 'admin' && <Admin />}
       </main>
     </div>

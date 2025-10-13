@@ -8,6 +8,7 @@ const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
 const habitRoutes = require('./routes/habit');
 const processRoutes = require('./routes/process')
+const confHabits = require('./routes/habits')
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/habits', habitRoutes);
 app.use('/api/process', processRoutes);
+app.use('/api/conf_habits', confHabits);
 
 // Ruta de prueba
 app.get('/api/health', (req, res) => {

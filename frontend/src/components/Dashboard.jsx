@@ -236,7 +236,7 @@ const Dashboard = () => {
               </div>
             </div>
 
-            <div className="quick-actions">
+            {/*<div className="quick-actions">
               <h3>Acciones rápidas</h3>
               <div className="action-buttons">
                 <button 
@@ -252,7 +252,7 @@ const Dashboard = () => {
                   🏆 Ver mis logros
                 </button>
               </div>
-            </div>
+            </div>*/}
 
             <div className="recent-activity">
               <h3>Actividad reciente</h3>
