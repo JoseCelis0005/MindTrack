@@ -1,79 +1,116 @@
 const UserHabit = require('../models/UserHabit');
 const User = require('../models/User');
-const GamificationService = require('../models/GamificationService');
+const Level = require('../models/Level');
+const ActivityService = require('../services/ActivityService');
+const PointService = require('../services/PointService');
+const AchievementService = require('../services/AchievementService');
 
 const userHabitsController = {
-  // Registrar hábitos del usuario
-  recordUserHabits: async (req, res) => {
-    try {
-      const { userId, habits } = req.body; // habits es un array de { habit_id, value }
-      
-      console.log('🟢 Registrando hábitos para usuario:', userId);
-      console.log('📊 Hábitos recibidos:', habits);
-
-      if (!userId || !habits || !Array.isArray(habits)) {
-        return res.status(400).json({ error: 'userId y array de hábitos son requeridos' });
-      }
-
-      let userStatsUpdate;
-      const today = new Date().toISOString().split('T')[0];
-
-      // Verificar si ya tiene registros hoy
-      const existingEntries = await UserHabit.findTodayByUserId(userId);
-      const hasEntriesToday = existingEntries.length > 0;
-
-      // Guardar cada hábito
-      const savedHabits = [];
-      for (const habit of habits) {
-        const existingEntry = existingEntries.find(entry => entry.habit_id === habit.habit_id);
+    // Registrar hábitos del usuario
+    recordUserHabits: async (req, res) => {
+      try {
+        const { userId, habits } = req.body;
         
-        if (existingEntry) {
-          // Actualizar entrada existente
-          const updated = await UserHabit.update(existingEntry.id, { value: habit.value });
-          savedHabits.push(updated);
+        console.log('🟢 Registrando hábitos para usuario:', userId);
+
+        if (!userId || !habits || !Array.isArray(habits)) {
+          return res.status(400).json({ error: 'userId y array de hábitos son requeridos' });
+        }
+
+        const today = new Date().toISOString().split('T')[0];
+        const existingEntries = await UserHabit.findTodayByUserId(userId);
+        const hasEntriesToday = existingEntries.length > 0;
+
+        // Guardar cada hábito y calcular puntos
+        let totalPointsEarned = 0;
+        const savedHabits = [];
+
+        for (const habit of habits) {
+          const existingEntry = existingEntries.find(entry => entry.habit_id === habit.habit_id);
+          
+          if (existingEntry) {
+            // Actualizar entrada existente
+            const updated = await UserHabit.update(existingEntry.id, { value: habit.value });
+            savedHabits.push(updated);
+          } else {
+            // Crear nueva entrada
+            const newEntry = await UserHabit.create({
+              user_id: userId,
+              habit_id: habit.habit_id,
+              value: habit.value,
+              entry_date: today
+            });
+            savedHabits.push(newEntry);
+
+            // Calcular puntos solo para hábitos nuevos
+            const points = await PointService.calculateHabitPoints(habit.habit_id, habit.value);
+            totalPointsEarned += points;
+
+            // Registrar puntos en user_points
+            await PointService.recordPoints(
+              userId, 
+              points, 
+              `Hábito registrado: ${habit.habit_id}`, 
+              'habit', 
+              habit.habit_id
+            );
+
+            // Registrar actividad
+            await ActivityService.recordHabitActivity(userId, habit.habit_id, habit.value, points);
+          }
+        }
+
+        let userStatsUpdate;
+        let levelUp = false;
+
+        if (!hasEntriesToday && totalPointsEarned > 0) {
+          // Actualizar estadísticas del usuario usando el nuevo método
+          userStatsUpdate = await User.updateStats(userId, totalPointsEarned);
+          
+          // Verificar si hubo cambio de nivel comparando con el estado anterior
+          const previousUserData = await User.findById(userId);
+          if (userStatsUpdate.current_level !== previousUserData.current_level) {
+            levelUp = true;
+            // Registrar actividad de nivel
+            await ActivityService.recordLevelUp(userId, userStatsUpdate.current_level);
+          }
+
+          // Verificar logros
+          await AchievementService.checkHabitAchievements(userId, savedHabits);
+          
         } else {
-          // Crear nueva entrada
-          const newEntry = await UserHabit.create({
-            user_id: userId,
-            habit_id: habit.habit_id,
-            value: habit.value,
-            entry_date: today
-          });
-          savedHabits.push(newEntry);
+          // Solo obtener datos actualizados del usuario
+          userStatsUpdate = await User.findById(userId);
         }
+
+        // Obtener información completa del nivel
+        const userWithLevel = await User.findByIdWithLevel(userId);
+
+        res.status(200).json({
+          message: hasEntriesToday ? 
+            'Hábitos actualizados exitosamente' : 
+            `Hábitos registrados exitosamente! +${totalPointsEarned} puntos 🎉`,
+          savedHabits,
+          updatedUser: {
+            streak: userStatsUpdate.streak,
+            total_points: userStatsUpdate.total_points,
+            current_level: userStatsUpdate.current_level,
+            level_data: userWithLevel?.level_data,
+            next_level_data: userWithLevel?.next_level_data,
+            level_up: levelUp
+          },
+          points_earned: totalPointsEarned,
+          isNewEntry: !hasEntriesToday
+        });
+
+      } catch (error) {
+        console.error('❌ Error al registrar hábitos:', error);
+        res.status(500).json({ 
+          error: 'Error interno del servidor',
+          details: process.env.NODE_ENV === 'development' ? error.message : undefined
+        });
       }
-
-      // Solo dar puntos si es la primera vez que registra hoy
-      if (!hasEntriesToday) {
-        // Actualizar estadísticas del usuario
-        userStatsUpdate = await User.updateStats(userId, 50);
-        
-        // Revisar logros
-        try {
-          await GamificationService.checkAndAwardAchievements(userId);
-          console.log('✅ Logros verificados');
-        } catch (achievementError) {
-          console.error('⚠️ Error en logros:', achievementError.message);
-        }
-      } else {
-        userStatsUpdate = await User.findById(userId);
-      }
-
-      res.status(200).json({
-        message: hasEntriesToday ? 'Hábitos actualizados exitosamente' : 'Hábitos registrados exitosamente! +50 puntos 🎉',
-        savedHabits,
-        updatedUser: {
-          streak: userStatsUpdate.streak,
-          total_points: userStatsUpdate.total_points,
-        },
-        isNewEntry: !hasEntriesToday
-      });
-
-    } catch (error) {
-      console.error('❌ Error al registrar hábitos:', error);
-      res.status(500).json({ error: 'Error interno del servidor' });
-    }
-  },
+    },
 
   // Obtener hábitos del usuario para hoy
   getUserHabitsToday: async (req, res) => {

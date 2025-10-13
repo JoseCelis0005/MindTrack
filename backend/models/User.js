@@ -1,5 +1,6 @@
 const supabase = require('../config/supabaseClient');
 const bcrypt = require('bcryptjs');
+const Level = require('./Level');
 
 class User {
   /**
@@ -161,6 +162,107 @@ class User {
     }
     return data;
   }
+
+  static async updateStats(userId, pointsEarned) {
+    try {
+      // Primero obtener el usuario actual
+      const { data: currentUser, error: fetchError } = await supabase
+        .from('users')
+        .select('*')
+        .eq('id', userId)
+        .single();
+
+      if (fetchError) throw fetchError;
+
+      // Calcular nuevos valores
+      const newTotalPoints = (currentUser.total_points || 0) + pointsEarned;
+      const newStreak = (currentUser.streak || 0) + 1;
+
+      // Determinar nuevo nivel basado en puntos
+      const newLevelData = await Level.getByPoints(newTotalPoints);
+      const currentLevel = newLevelData ? newLevelData.level_number : (currentUser.current_level || 1);
+
+      console.log(`📊 Actualizando stats - Usuario: ${userId}, Puntos: +${pointsEarned}, Total: ${newTotalPoints}, Nivel: ${currentLevel}`);
+
+      // Actualizar usuario
+      const { data, error } = await supabase
+        .from('users')
+        .update({
+          total_points: newTotalPoints,
+          streak: newStreak,
+          current_level: currentLevel,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', userId)
+        .select('id, username, email, role, streak, total_points, current_level, created_at')
+        .single();
+
+      if (error) throw error;
+
+      // Verificar si hubo cambio de nivel
+      if (newLevelData && newLevelData.level_number !== (currentUser.current_level || 1)) {
+        console.log(`🎉 Usuario ${userId} subió al nivel ${newLevelData.level_number}`);
+        // Aquí podrías llamar a ActivityService.recordLevelUp si lo necesitas
+      }
+
+      return data;
+
+    } catch (error) {
+      console.error('Error en updateStats:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Obtiene información completa del usuario incluyendo datos del nivel
+   */
+  static async findByIdWithLevel(id) {
+    const { data: user, error } = await supabase
+      .from('users')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (error && error.code !== 'PGRST116') {
+      console.error('Error al buscar usuario por ID:', error);
+      throw error;
+    }
+
+    if (!user) return null;
+
+    // Obtener información del nivel actual
+    if (user.current_level) {
+      const levelData = await Level.getByLevelNumber(user.current_level);
+      user.level_data = levelData;
+    }
+
+    // Obtener siguiente nivel
+    if (user.current_level) {
+      const nextLevel = await Level.getNextLevel(user.current_level);
+      user.next_level_data = nextLevel;
+    }
+
+    return user;
+  }
+
+  /**
+   * Actualiza solo el nivel del usuario
+   */
+  static async updateLevel(userId, newLevel) {
+    const { data, error } = await supabase
+      .from('users')
+      .update({
+        current_level: newLevel,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', userId)
+      .select('*')
+      .single();
+
+    if (error) throw error;
+    return data;
+  }
+
 }
 
 module.exports = User;

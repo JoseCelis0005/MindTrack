@@ -1,8 +1,7 @@
-// models/Habit.js
+// models/Habits.js
 const supabase = require('../config/supabaseClient');
 
 const Habits = {
-  // Obtener todos los hábitos activos
   getAllActive: async () => {
     const { data, error } = await supabase
       .from('habits')
@@ -10,14 +9,23 @@ const Habits = {
       .eq('is_active', true)
       .order('category', { ascending: true });
 
-    if (error) {
-      console.error('Error al obtener hábitos:', error);
-      throw error;
-    }
+    if (error) throw error;
     return data;
   },
 
-  // Crear nuevo hábito
+  getWithAchievements: async () => {
+    const { data, error } = await supabase
+      .from('habits')
+      .select(`
+        *,
+        achievements!habits_linked_achievements_fkey (*)
+      `)
+      .eq('is_active', true);
+
+    if (error) throw error;
+    return data;
+  },
+
   create: async (habitData) => {
     const { data, error } = await supabase
       .from('habits')
@@ -25,14 +33,10 @@ const Habits = {
       .select()
       .single();
 
-    if (error) {
-      console.error('Error al crear hábito:', error);
-      throw error;
-    }
+    if (error) throw error;
     return data;
   },
 
-  // Actualizar hábito
   update: async (id, habitData) => {
     const { data, error } = await supabase
       .from('habits')
@@ -41,26 +45,34 @@ const Habits = {
       .select()
       .single();
 
-    if (error) {
-      console.error('Error al actualizar hábito:', error);
-      throw error;
-    }
+    if (error) throw error;
     return data;
   },
 
-  // Desactivar hábito
-  deactivate: async (id) => {
+  linkAchievement: async (habitId, achievementId) => {
+    // Obtener los logros actuales
+    const { data: habit, error: fetchError } = await supabase
+      .from('habits')
+      .select('linked_achievements')
+      .eq('id', habitId)
+      .single();
+
+    if (fetchError) throw fetchError;
+
+    const currentAchievements = habit.linked_achievements || [];
+    const updatedAchievements = [...currentAchievements, achievementId];
+
     const { data, error } = await supabase
       .from('habits')
-      .update({ is_active: false, updated_at: new Date().toISOString() })
-      .eq('id', id)
+      .update({ 
+        linked_achievements: updatedAchievements,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', habitId)
       .select()
       .single();
 
-    if (error) {
-      console.error('Error al desactivar hábito:', error);
-      throw error;
-    }
+    if (error) throw error;
     return data;
   }
 };
