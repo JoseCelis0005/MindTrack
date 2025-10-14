@@ -31,3 +31,8 @@ export const getAllAchievements = async () => {
   const response = await api.get('/conf_habits/achievements');
   return response.data;
 };
+
+export const getUserAchievements = async (userId) => {
+  const response = await api.get(`/conf_habits/user/${userId}/achievements`);
+  return response.data;
+};

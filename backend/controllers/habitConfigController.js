@@ -1,5 +1,6 @@
 // controllers/habitConfigController.js
 const Habits = require('../models/Habits');
+const Achievement = require('../models/Achievement');
 
 const habitConfigController = {
   // Obtener todos los hábitos
@@ -170,19 +171,71 @@ const habitConfigController = {
 
   getAllAchievements: async (req, res) => {
     try {
-      const { data: achievements, error } = await supabase
-        .from('achievements')
-        .select('*')
-        .order('name', { ascending: true });
-
-      if (error) throw error;
-      
+      console.log('🟢 Obteniendo todos los logros');
+      const achievements = await Achievement.getAll(); // Usa el modelo Achievement
       res.json(achievements);
     } catch (error) {
       console.error('Error al obtener logros:', error);
       res.status(500).json({ error: 'Error interno del servidor' });
     }
+  },
+
+   // Obtener logros del usuario
+  getUserAchievements: async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      console.log('🟢 Obteniendo logros del usuario:', userId);
+      
+      // Obtener logros desbloqueados por el usuario
+      const userAchievements = await Achievement.getUserAchievements(userId);
+
+      // Obtener todos los logros para calcular progreso
+      const allAchievements = await Achievement.getAll();
+
+      // Calcular progreso para cada logro
+      const achievementsWithProgress = allAchievements.map(achievement => {
+        const userAchievement = userAchievements?.find(ua => ua.achievement_id === achievement.id);
+        
+        return {
+          ...achievement,
+          unlocked: !!userAchievement,
+          unlocked_at: userAchievement?.unlocked_at,
+          progress: calculateAchievementProgress(userId, achievement) // Función temporal
+        };
+      });
+
+      res.json(achievementsWithProgress);
+      
+    } catch (error) {
+      console.error('❌ Error al obtener logros del usuario:', error);
+      res.status(500).json({ 
+        error: 'Error interno del servidor',
+        details: process.env.NODE_ENV === 'development' ? error.message : undefined
+      });
+    }
+  },
+
+  // Función temporal para calcular progreso - debes implementar la lógica real
+  calculateAchievementProgress: (userId, achievement) => {
+    // Por ahora retornamos un progreso aleatorio
+    // Debes implementar la lógica real basada en los hábitos del usuario
+    return Math.floor(Math.random() * 100);
   }
+};
+
+// Exporta la función calculateAchievementProgress para usarla en otros lugares
+habitConfigController.calculateAchievementProgress = (userId, achievement) => {
+  // Lógica temporal - implementa según tus necesidades
+  const progressMap = {
+    'Estudiante Constante': 75,
+    'Deportista': 60,
+    'Dormilón Saludable': 45,
+    'Alimentación Balanceada': 30,
+    'Mente Serena': 90
+  };
+  
+  return progressMap[achievement.name] || Math.floor(Math.random() * 100);
 };
 
 module.exports = habitConfigController;

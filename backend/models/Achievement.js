@@ -70,6 +70,50 @@ const Achievement = {
     
     if (error) throw error;
     return true;
+  },
+
+  // Obtener logros del usuario
+  getUserAchievements: async (userId) => {
+    const { data, error } = await supabase
+      .from('user_achievements')
+      .select(`
+        *,
+        achievements (*)
+      `)
+      .eq('user_id', userId);
+
+    if (error) throw error;
+    return data;
+  },
+
+  // Desbloquear logro para usuario
+  unlockForUser: async (userId, achievementId) => {
+    const { data, error } = await supabase
+      .from('user_achievements')
+      .insert([
+        { 
+          user_id: userId, 
+          achievement_id: achievementId 
+        }
+      ])
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
+
+  // Verificar si usuario tiene un logro
+  userHasAchievement: async (userId, achievementId) => {
+    const { data, error } = await supabase
+      .from('user_achievements')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('achievement_id', achievementId)
+      .single();
+
+    if (error && error.code !== 'PGRST116') throw error;
+    return !!data;
   }
 };
 

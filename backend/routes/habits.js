@@ -16,5 +16,6 @@ router.get('/:habitId/available-achievements', habitConfigController.getAvailabl
 
 router.post('/create-achievement', habitConfigController.createAchievement);
 router.get('/achievements', habitConfigController.getAllAchievements);
+router.get('/user/:userId/achievements', habitConfigController.getUserAchievements);
 
 module.exports = router;
