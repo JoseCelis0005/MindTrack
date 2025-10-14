@@ -83,6 +83,7 @@ const Conf_Habits = () => {
           onLink={achievements.linkAchievement}
           onUnlink={achievements.unlinkAchievement}
           onClose={achievements.closeAchievementsModal}
+          onCreateAchievement={achievements.createAchievement} 
         />
       </div>
     </div>
