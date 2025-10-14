@@ -44,10 +44,10 @@ function App() {
         <button className="nav-btn" onClick={() => setPage('dashboard')}>📊 Dashboard</button>
         <button className="nav-btn" onClick={() => setPage('habits')}>✅ Habitos</button>
         <button className="nav-btn" onClick={() => setPage('achievements')}>🏆 Logros</button>
-        <button className="nav-btn" onClick={() => setPage('chatbot')}>👤 Recomendaciones</button>
+        <button className="nav-btn" onClick={() => setPage('chatbot')}>🤗 Recomendaciones</button>
         <button className="nav-btn" onClick={() => setPage('profile')}>👤 Perfil</button>
         {user.role === 'admin' && (
-          <button className="nav-btn" onClick={() => setPage('conf_habits')}>⚙️ Configurar Habitos</button>
+          <button className="nav-btn" onClick={() => setPage('conf_habits')}>🤔 Configurar Habitos</button>
         )}
         {user.role === 'admin' && (
           <button className="nav-btn" onClick={() => setPage('admin')}>⚙️ Admin</button>
