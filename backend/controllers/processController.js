@@ -20,7 +20,7 @@ const processController = {
       // 1. Obtener información del usuario (incluyendo streak y total_points)
       const { data: userData, error: userError } = await supabase
         .from('users')
-        .select('username, email, role, streak, total_points, level, next_level')
+        .select('username, email, role, streak, total_points, current_level')
         .eq('id', id)
         .single();
 
@@ -54,8 +54,8 @@ const processController = {
           role: userData.role,
           streak: userData.streak || 0,
           total_points: userData.total_points || 0,
-          level: userData.level || 1,
-          next_level: userData.next_level || 1000,
+          level: userData.current_level || 1,
+          next_level: 1000,
           weekly_success: weeklySuccess,
           achievements: userAchievements,
           last_updated: new Date().toISOString()
