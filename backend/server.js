@@ -11,6 +11,7 @@ const processRoutes = require('./routes/process');
 const confHabits = require('./routes/habits');
 const userHabitsRoutes = require('./routes/userHabits');
 const recommendationRoutes = require('./routes/recommendations');
+const chatRoutes = require('./routes/chat');
 const app = express();
 
 // Middlewares
@@ -25,6 +26,7 @@ app.use('/api/process', processRoutes);
 app.use('/api/conf_habits', confHabits);
 app.use('/api/user-habits', userHabitsRoutes);
 app.use('/api/recommendations', recommendationRoutes);
+app.use('/api/chat', chatRoutes);
 
 // Ruta de prueba
 app.get('/api/health', (req, res) => {

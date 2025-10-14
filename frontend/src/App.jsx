@@ -9,6 +9,7 @@ import Achievements from './components/Achievements';
 import Admin from './components/Admin';
 import Conf_Habits from './components/Conf_Habits';
 import Recommendations from './components/Recommendations';
+import ChatBot from './components/ChatBot';
 import './App.css';
 
 function App() {
@@ -43,7 +44,7 @@ function App() {
         <button className="nav-btn" onClick={() => setPage('dashboard')}>📊 Dashboard</button>
         <button className="nav-btn" onClick={() => setPage('habits')}>✅ Habitos</button>
         <button className="nav-btn" onClick={() => setPage('achievements')}>🏆 Logros</button>
-        <button className="nav-btn" onClick={() => setPage('recommendations')}>👤 Recomendaciones</button>
+        <button className="nav-btn" onClick={() => setPage('chatbot')}>👤 Recomendaciones</button>
         <button className="nav-btn" onClick={() => setPage('profile')}>👤 Perfil</button>
         {user.role === 'admin' && (
           <button className="nav-btn" onClick={() => setPage('conf_habits')}>⚙️ Configurar Habitos</button>
@@ -57,7 +58,7 @@ function App() {
         {page === 'dashboard' && <Dashboard />}
         {page === 'habits' && <Habits />}
         {page === 'achievements' && <Achievements />}
-        {page === 'recommendations' && <Recommendations />}
+        {page === 'chatbot' && <ChatBot />}
         {page === 'profile' && <Profile />}
         {page === 'conf_habits' && <Conf_Habits />}
         {page === 'admin' && <Admin />}
