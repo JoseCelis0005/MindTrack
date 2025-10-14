@@ -1,32 +1,133 @@
+/* Recommendations.css */
 .recommendations-widget {
-  background-color: #f0e6ff; /* Un lila muy claro */
-  border-radius: 10px;
-  padding: 1.5rem;
-  margin-top: 2rem;
-  border: 1px solid #dcd1e8;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+  padding: 20px;
+  color: white;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
-.recommendations-widget h4 {
-  margin-top: 0;
-  color: #5a3e85;
+.recommendations-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
 }
 
-.recommendations-widget ul {
-  padding-left: 20px;
+.recommendations-header h4 {
   margin: 0;
-  list-style-type: '💡';
+  font-size: 1.1rem;
+  font-weight: 600;
 }
 
-.recommendations-widget li {
-  padding-left: 10px;
-  margin-bottom: 0.75rem;
-  color: #4a4a4a;
+.regenerate-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: white;
 }
 
-.recommendations-widget li:last-child {
-  margin-bottom: 0;
+.regenerate-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.3);
+  transform: rotate(45deg);
 }
 
-.recommendations-widget .error-text {
-  color: #c53030;
+.regenerate-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.loading-state {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.loading-spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top: 2px solid white;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 8px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.recommendations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.recommendation-item {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  border-left: 3px solid transparent;
+}
+
+.recommendation-item.unread {
+  background: rgba(255, 255, 255, 0.15);
+  border-left-color: #ffd700;
+}
+
+.recommendation-item:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateX(4px);
+}
+
+.recommendation-content p {
+  margin: 0 0 8px 0;
+  line-height: 1.4;
+}
+
+.recommendation-date {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.unread-indicator {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 8px;
+  height: 8px;
+  background: #ffd700;
+  border-radius: 50%;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 20px 0;
+  opacity: 0.8;
+}
+
+.empty-state p {
+  margin: 0 0 8px 0;
+}
+
+.empty-state small {
+  font-size: 0.8rem;
+}
+
+.error-text {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 12px;
+  border-radius: 8px;
+  text-align: center;
+  margin: 0;
 }
