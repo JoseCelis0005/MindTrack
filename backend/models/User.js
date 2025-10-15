@@ -190,8 +190,8 @@ class User {
         .update({
           total_points: newTotalPoints,
           streak: newStreak,
-          current_level: currentLevel,
-          updated_at: new Date().toISOString()
+          current_level: currentLevel
+          //updated_at: new Date().toISOString()
         })
         .eq('id', userId)
         .select('id, username, email, role, streak, total_points, current_level, created_at')
