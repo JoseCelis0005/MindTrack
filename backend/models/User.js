@@ -178,6 +178,8 @@ class User {
       const newTotalPoints = (currentUser.total_points || 0) + pointsEarned;
       const newStreak = (currentUser.streak || 0) + 1;
 
+      console.log(`🔄 Actualizando stats del usuario ${userId}: +${pointsEarned} puntos, nueva racha: ${newStreak}`);
+
       // Determinar nuevo nivel basado en puntos
       const newLevelData = await Level.getByPoints(newTotalPoints);
       const currentLevel = newLevelData ? newLevelData.level_number : (currentUser.current_level || 1);
@@ -190,8 +192,8 @@ class User {
         .update({
           total_points: newTotalPoints,
           streak: newStreak,
-          current_level: currentLevel
-          //updated_at: new Date().toISOString()
+          current_level: currentLevel,
+          updated_at: new Date().toISOString()
         })
         .eq('id', userId)
         .select('id, username, email, role, streak, total_points, current_level, created_at')

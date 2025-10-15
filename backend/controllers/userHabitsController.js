@@ -22,7 +22,7 @@ const userHabitsController = {
         const hasEntriesToday = existingEntries.length > 0;
 
         // Guardar cada hábito y calcular puntos
-        let totalPointsEarned = 0;
+        let totalPointsEarned = 20;
         const savedHabits = [];
 
         for (const habit of habits) {
